@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+
+{% block title %}Erro Interno - Bistrô Aurora{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center bg-aurora-light py-12 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-lg w-full text-center space-y-8">
+    <!-- Ilustração do Erro -->
+    <div class="relative">
+      <div class="text-9xl font-playfair font-bold text-aurora-primary opacity-10">
+        500
+      </div>
+      <div class="absolute inset-0 flex items-center justify-center">
+        <i class="fas fa-exclamation-triangle text-6xl text-aurora-primary"></i>
+      </div>
+    </div>
+
+    <!-- Mensagem de Erro -->
+    <div>
+      <h1 class="text-4xl font-playfair font-bold text-aurora-dark mb-4">
+        Ops! Algo deu errado
+      </h1>
+      <p class="text-gray-600 text-lg mb-8">
+        Nossos chefs estão trabalhando para resolver o problema.
+        Por favor, tente novamente em alguns instantes.
+      </p>
+    </div>
+
+    <!-- Ações -->
+    <div class="bg-white rounded-2xl shadow-lg p-8">
+      <h2 class="text-xl font-semibold text-aurora-dark mb-6">
+        O que você pode fazer agora?
+      </h2>
+      <div class="space-y-4">
+        <a href="javascript:history.back()" class="block p-4 rounded-lg bg-aurora-light hover:bg-opacity-80 transition-colors">
+          <i class="fas fa-arrow-left text-aurora-primary mr-2"></i>
+          Voltar à página anterior
+        </a>
+        <a href="/" class="block p-4 rounded-lg bg-aurora-light hover:bg-opacity-80 transition-colors">
+          <i class="fas fa-home text-aurora-primary mr-2"></i>
+          Ir para a Página Inicial
+        </a>
+        <button onclick="window.location.reload()" class="w-full block p-4 rounded-lg bg-aurora-light hover:bg-opacity-80 transition-colors">
+          <i class="fas fa-redo text-aurora-primary mr-2"></i>
+          Tentar novamente
+        </button>
+      </div>
+    </div>
+
+    <!-- Contato -->
+    <div class="text-center">
+      <p class="text-gray-600">
+        Se o problema persistir,
+        <a href="/contato" class="text-aurora-primary hover:underline">
+          entre em contato com nossa equipe
+        </a>
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- Animação de Fundo -->
+<div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+  <div class="absolute inset-0 bg-gradient-to-br from-aurora-light to-white opacity-50"></div>
+  <div class="absolute top-0 left-0 w-full h-full">
+    <svg class="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <path d="M0,0 L100,0 L100,100 L0,100 Z" fill="none" stroke="currentColor" stroke-width="0.1" class="text-aurora-primary opacity-10">
+        <animate attributeName="d" 
+                 dur="20s" 
+                 repeatCount="indefinite" 
+                 values="M0,0 L100,0 L100,100 L0,100 Z;
+                         M0,0 L90,10 L100,90 L10,100 Z;
+                         M0,0 L100,0 L100,100 L0,100 Z">
+        </animate>
+      </path>
+    </svg>
+  </div>
+</div>
+
+<!-- Efeito de Glitch -->
+<style>
+.glitch {
+  position: relative;
+}
+
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.glitch::before {
+  left: 2px;
+  text-shadow: -2px 0 #ff00c1;
+  clip: rect(44px, 450px, 56px, 0);
+  animation: glitch-anim 5s infinite linear alternate-reverse;
+}
+
+.glitch::after {
+  left: -2px;
+  text-shadow: -2px 0 #00fff9;
+  clip: rect(44px, 450px, 56px, 0);
+  animation: glitch-anim2 5s infinite linear alternate-reverse;
+}
+
+@keyframes glitch-anim {
+  0% {
+    clip: rect(31px, 9999px, 94px, 0);
+  }
+  4.166666666666666% {
+    clip: rect(91px, 9999px, 43px, 0);
+  }
+  8.333333333333332% {
+    clip: rect(85px, 9999px, 66px, 0);
+  }
+  12.5% {
+    clip: rect(147px, 9999px, 120px, 0);
+  }
+  16.666666666666664% {
+    clip: rect(15px, 9999px, 104px, 0);
+  }
+  20.833333333333336% {
+    clip: rect(150px, 9999px, 78px, 0);
+  }
+  25% {
+    clip: rect(143px, 9999px, 37px, 0);
+  }
+  29.166666666666668% {
+    clip: rect(43px, 9999px, 27px, 0);
+  }
+  33.33333333333333% {
+    clip: rect(55px, 9999px, 109px, 0);
+  }
+  37.5% {
+    clip: rect(145px, 9999px, 48px, 0);
+  }
+}
+
+@keyframes glitch-anim2 {
+  0% {
+    clip: rect(31px, 9999px, 94px, 0);
+  }
+  4.166666666666666% {
+    clip: rect(91px, 9999px, 43px, 0);
+  }
+  8.333333333333332% {
+    clip: rect(85px, 9999px, 66px, 0);
+  }
+  12.5% {
+    clip: rect(147px, 9999px, 120px, 0);
+  }
+  16.666666666666664% {
+    clip: rect(15px, 9999px, 104px, 0);
+  }
+  20.833333333333336% {
+    clip: rect(150px, 9999px, 78px, 0);
+  }
+  25% {
+    clip: rect(143px, 9999px, 37px, 0);
+  }
+  29.166666666666668% {
+    clip: rect(43px, 9999px, 27px, 0);
+  }
+  33.33333333333333% {
+    clip: rect(55px, 9999px, 109px, 0);
+  }
+  37.5% {
+    clip: rect(145px, 9999px, 48px, 0);
+  }
+}
+</style>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Animação suave para os links
+  document.querySelectorAll('a, button').forEach(element => {
+    element.addEventListener('mouseenter', function() {
+      this.style.transform = 'translateY(-2px)';
+      this.style.transition = 'transform 0.2s ease';
+    });
+    
+    element.addEventListener('mouseleave', function() {
+      this.style.transform = 'translateY(0)';
+    });
+  });
+
+  // Adiciona efeito de glitch ao título
+  const title = document.querySelector('h1');
+  title.classList.add('glitch');
+  title.setAttribute('data-text', title.textContent);
+</script>
+{% endblock %}

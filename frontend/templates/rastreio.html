@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+
+{% block title %}Acompanhar Pedido - Bistrô Aurora{% endblock %}
+
+{% block content %}
+<div class="pedidostates">
+    <div class="max-w-4xl mx-auto space-y-6">
+        <!-- Cabeçalho do Pedido -->
+        <div id="pedido-container" 
+             class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden transform transition-all duration-300 hover:shadow-xl" 
+             data-pedido-id="{{ pedido.id }}"
+             data-pedido-status="{{ pedido.status }}">
+            
+            <!-- Título e Status -->
+            <div class="bg-gradient-to-r from-aurora-primary/10 to-aurora-primary/5 p-6 border-b border-gray-100">
+                <div class="flex justify-between items-center">
+                    <h1 class="text-3xl font-bold text-gray-800 flex items-center">
+                        <span class="mr-3 text-aurora-primary">
+                            <i class="fas fa-receipt"></i>
+                        </span>
+                        Pedido #{{ pedido.id }}
+                    </h1>
+                    <span id="status-badge" 
+                          class="px-4 py-2 rounded-full font-semibold text-sm uppercase tracking-wider {{ 'bg-green-100 text-green-800' if pedido.status == 4 else 'bg-yellow-100 text-yellow-800' }}">
+                        {{ pedido.status_texto }}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Status Steps com Animação -->
+            <div class="px-6 py-8">
+                <div id="status-steps" class="flex justify-between items-center space-x-4">
+                    {% set steps = [
+                        {'icon': 'fa-check', 'label': 'Recebido'},
+                        {'icon': 'fa-utensils', 'label': 'Preparando'},
+                        {'icon': 'fa-motorcycle', 'label': 'Em Entrega'},
+                        {'icon': 'fa-flag-checkered', 'label': 'Entregue'}
+                    ] %}
+
+                    {% for step in steps %}
+                    <div class="flex flex-col items-center flex-1 {{ 'step-active' if pedido.status == loop.index else '' }}" data-step="{{ loop.index }}">
+                        <div class="w-14 h-14 rounded-full flex items-center justify-center mb-3 transition-all duration-300 
+                            {{ 'bg-aurora-primary text-white shadow-lg' if pedido.status >= loop.index else 'bg-gray-200 text-gray-500' }}">
+                            <i class="fas {{ step.icon }} text-2xl"></i>
+                        </div>
+                        <span class="text-sm font-medium text-gray-600">{{ step.label }}</span>
+                        
+                        {% if not loop.last %}
+                        <div class="w-full h-1 mt-3 
+                            {{ 'bg-aurora-primary' if pedido.status > loop.index else 'bg-gray-200' }} 
+                            transition-all duration-300">
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Tempo Estimado com Contagem Regressiva -->
+            <div id="tempo-entrega-container" 
+                 class="bg-aurora-light/10 border-t border-gray-100 p-6 
+                        {{ 'hidden' if pedido.status == 4 else '' }}">
+                <div class="flex items-center space-x-4">
+                    <div class="bg-aurora-primary/10 p-3 rounded-full">
+                        <i class="fas fa-clock text-aurora-primary text-2xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-600 mb-1">Tempo estimado para entrega</p>
+                        <p id="tempoRestante" 
+                           class="text-2xl font-bold text-aurora-primary tracking-wider">
+                            {{ pedido.tempo_restante }} minutos
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detalhes do Pedido -->
+        <div class="order-details-card">
+            <h2 class="order-details-title">Detalhes do Pedido</h2>
+            {% if pedido and pedido.itens %}
+                {% for item in pedido.itens %}
+                <div class="order-item">
+                    <div class="order-item-details">
+                        <h3 class="order-item-name">{{ item.name }}</h3>
+                        {% if item.observation %}
+                        <div class="order-item-obs">{{ item.observation }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="order-item-price">{{ item.price|format_price }} x {{ item.quantity }}</div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-cart">
+                    <i class="fas fa-shopping-basket"></i>
+                    <p>Seu pedido está vazio.</p>
+                </div>
+            {% endif %}
+            <div class="order-summary">
+                <div class="order-summary-row">
+                    <span>Subtotal</span>
+                    <span>{{ pedido.subtotal|format_price }}</span>
+                </div>
+                <div class="order-summary-row">
+                    <span>Taxa de entrega</span>
+                    <span>{{ pedido.taxa_entrega|format_price }}</span>
+                </div>
+                <div class="order-total">
+                    <span>Total</span>
+                    <span>{{ pedido.total|format_price }}</span>
+                </div>
+            </div>
+        </div>
+
+            <!-- Informações Adicionais -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 border border-gray-100 space-y-6">
+                <div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">Informações do Restaurante</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-map-marker-alt text-aurora-primary text-xl"></i>
+                            <span>Rua das Auroras, 123 - Centro</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-phone text-aurora-primary text-xl"></i>
+                            <span>(11) 234-5678</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-clock text-aurora-primary text-xl"></i>
+                            <span>Segunda a Sexta: 11:30 - 22:00</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-aurora-light/10 p-4 rounded-xl border border-aurora-primary/20">
+                    <h4 class="text-lg font-semibold text-gray-800 mb-2">Precisa de ajuda?</h4>
+                    <p class="text-sm text-gray-600 mb-3">
+                        Entre em contato com nosso atendimento para mais informações sobre seu pedido.
+                    </p>
+                    <a href="mailto:contato@bistrourora.com" 
+                       class="w-full block text-center bg-aurora-primary text-white py-2 rounded-lg 
+                              hover:bg-aurora-primary/90 transition-colors">
+                        Falar com Atendimento
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const pedidoContainer = document.getElementById('pedido-container');
+    const statusSteps = document.getElementById('status-steps');
+    const statusBadge = document.getElementById('status-badge');
+    const tempoRestanteEl = document.getElementById('tempoRestante');
+    const tempoEntregaContainer = document.getElementById('tempo-entrega-container');
+
+    // Função para atualizar o status do pedido
+    async function atualizarStatusPedido() {
+        try {
+            const response = await fetch("{{ url_for('rastreio') }}", {
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error('Erro ao atualizar status do pedido');
+            }
+
+            const data = await response.json();
+
+            // Atualizar status
+            pedidoContainer.dataset.pedidoStatus = data.status;
+            statusBadge.textContent = data.status_texto;
+            statusBadge.className = data.status === 4 
+                ? 'px-4 py-2 rounded-full font-semibold text-sm uppercase tracking-wider bg-green-100 text-green-800' 
+                : 'px-4 py-2 rounded-full font-semibold text-sm uppercase tracking-wider bg-yellow-100 text-yellow-800';
+
+            // Atualizar passos
+            statusSteps.querySelectorAll('[data-step]').forEach(step => {
+                const stepNumber = parseInt(step.dataset.step);
+                const stepIcon = step.querySelector('.rounded-full');
+                const stepLine = step.querySelector('div:last-child');
+
+                if (stepNumber <= data.status) {
+                    stepIcon.classList.remove('bg-gray-200', 'text-gray-500');
+                    stepIcon.classList.add('bg-aurora-primary', 'text-white', 'shadow-lg');
+                    
+                    if (stepLine) {
+                        stepLine.classList.remove('bg-gray-200');
+                        stepLine.classList.add('bg-aurora-primary');
+                    }
+
+                    // Adicionar animação apenas no passo atual
+                    step.classList.toggle('step-active', stepNumber === data.status);
+                } else {
+                    stepIcon.classList.add('bg-gray-200', 'text-gray-500');
+                    stepIcon.classList.remove('bg-aurora-primary', 'text-white', 'shadow-lg');
+                    
+                    if (stepLine) {
+                        stepLine.classList.add('bg-gray-200');
+                        stepLine.classList.remove('bg-aurora-primary');
+                    }
+
+                    step.classList.remove('step-active');
+                }
+            });
+
+            // Atualizar tempo restante
+            if (data.status < 4) {
+                tempoRestanteEl.textContent = `${data.tempo_restante} minutos`;
+                tempoEntregaContainer.classList.remove('hidden');
+            } else {
+                tempoEntregaContainer.classList.add('hidden');
+            }
+
+        } catch (error) {
+            console.error('Erro:', error);
+        }
+    }
+
+    // Atualizar a cada 5 segundos
+    const intervalId = setInterval(atualizarStatusPedido, 5000);
+
+    // Parar atualização se o pedido for entregue
+    if (pedidoContainer.dataset.pedidoStatus == 4) {
+        clearInterval(intervalId);
+    }
+});
+</script>
+{% endblock %}
+        

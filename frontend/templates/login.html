@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Bistrô Aurora{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center bg-aurora-light py-12 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-md w-full space-y-8">
+    <!-- Logo e Título -->
+    <div class="text-center">
+      <h1 class="text-4xl font-playfair font-bold text-aurora-dark mb-2">
+        Bistrô Aurora
+      </h1>
+      <h2 class="text-xl text-gray-600">
+        Faça seu login de forma rápida e segura
+      </h2>
+    </div>
+
+    <!-- Formulário de Login -->
+    <div class="bg-white/80 border-2 border-aurora-primary shadow-2xl rounded-2xl p-8 backdrop-blur-md">
+      <form class="space-y-6" action="{{ url_for('login') }}" method="POST">
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="p-4 rounded-lg {% if category == 'error' %}bg-red-100 text-red-700{% else %}bg-green-100 text-green-700{% endif %}">
+                {{ message }}
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <!-- Email -->
+        <div>
+          <label for="email" class="block text-sm font-medium text-gray-700 mb-1">
+            E-mail
+          </label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <i class="fas fa-envelope text-gray-400"></i>
+            </div>
+            <input type="email" name="email" id="email" required
+                   class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-aurora-primary focus:border-transparent"
+                   placeholder="seu@email.com">
+          </div>
+        </div>
+
+        <!-- Senha -->
+        <div>
+          <label for="senha" class="block text-sm font-medium text-gray-700 mb-1">
+            Senha
+          </label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <i class="fas fa-lock text-gray-400"></i>
+            </div>
+            <input type="password" name="senha" id="senha" required
+                   class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-aurora-primary focus:border-transparent"
+                   placeholder="••••••••">
+            <button type="button" class="absolute inset-y-0 right-0 pr-3 flex items-center" onclick="togglePassword()">
+              <i class="fas fa-eye text-gray-400 hover:text-gray-600" id="toggleIcon"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Lembrar-me e Esqueci a senha -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center">
+            <input type="checkbox" name="lembrar" id="lembrar"
+                   class="h-4 w-4 text-aurora-primary focus:ring-aurora-primary border-gray-300 rounded">
+            <label for="lembrar" class="ml-2 block text-sm text-gray-700">
+              Lembrar-me
+            </label>
+          </div>
+          <a href="/esqueci-senha" class="text-sm text-aurora-primary hover:underline">
+            Esqueceu sua senha?
+          </a>
+        </div>
+
+        <!-- Botão de Login -->
+        <button type="submit" class="w-full btn-aurora py-3 text-lg font-semibold">
+          Entrar
+        </button>
+
+        <!-- Divisor -->
+        <div class="relative my-6">
+          <div class="absolute inset-0 flex items-center">
+            <div class="w-full border-t border-gray-300"></div>
+          </div>
+          <div class="relative flex justify-center text-sm">
+            <span class="px-2 bg-white text-gray-500">ou</span>
+          </div>
+        </div>
+
+        <!-- Botões de Login Social -->
+        <div class="space-y-3">
+          <button type="button" class="w-full flex items-center justify-center px-4 py-2 border border-gray-300 rounded-lg shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+            <img class="h-5 w-5 mr-2" src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google">
+            Continuar com Google
+          </button>
+          <button type="button" class="w-full flex items-center justify-center px-4 py-2 border border-gray-300 rounded-lg shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+            <i class="fab fa-facebook text-blue-600 text-lg mr-2"></i>
+            Continuar com Facebook
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Link para Cadastro -->
+    <div class="text-center">
+      <p class="text-sm text-gray-600">
+        Não tem uma conta?
+        <a href="/cadastro" class="text-aurora-primary hover:underline font-medium">
+          Cadastre-se
+        </a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function togglePassword() {
+    const senhaInput = document.getElementById('senha');
+    const toggleIcon = document.getElementById('toggleIcon');
+    
+    if (senhaInput.type === 'password') {
+      senhaInput.type = 'text';
+      toggleIcon.classList.remove('fa-eye');
+      toggleIcon.classList.add('fa-eye-slash');
+    } else {
+      senhaInput.type = 'password';
+      toggleIcon.classList.remove('fa-eye-slash');
+      toggleIcon.classList.add('fa-eye');
+    }
+  }
+
+  // Garante que o evento está sendo atribuído corretamente
+  document.addEventListener('DOMContentLoaded', function() {
+    const toggleBtn = document.querySelector('button[onclick="togglePassword()"]');
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        togglePassword();
+      });
+    }
+  });
+
+  // Validação do formulário
+  const form = document.querySelector('form');
+  const inputs = form.querySelectorAll('input[required]');
+
+  inputs.forEach(input => {
+    input.addEventListener('invalid', (e) => {
+      e.preventDefault();
+      input.classList.add('border-red-500');
+      
+      const errorMessage = input.dataset.error || 'Este campo é obrigatório';
+      const existingError = input.parentNode.querySelector('.text-red-500');
+      
+      if (!existingError) {
+        const errorDiv = document.createElement('div');
+        errorDiv.className = 'text-red-500 text-sm mt-1';
+        errorDiv.textContent = errorMessage;
+        input.parentNode.appendChild(errorDiv);
+      }
+    });
+
+    input.addEventListener('input', () => {
+      input.classList.remove('border-red-500');
+      const errorDiv = input.parentNode.querySelector('.text-red-500');
+      if (errorDiv) {
+        errorDiv.remove();
+      }
+    });
+  });
+
+  // Auto-dismiss das mensagens flash
+  const flashMessages = document.querySelectorAll('[class*="bg-"][class*="-100"]');
+  flashMessages.forEach(message => {
+    setTimeout(() => {
+      message.classList.add('opacity-0', 'transition-opacity', 'duration-300');
+      setTimeout(() => message.remove(), 300);
+    }, 5000);
+  });
+</script>
+{% endblock %}

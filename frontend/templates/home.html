@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block title %}Bistrô Aurora - Experiência Gastronômica Única{% endblock %}
+
+{% block content %}
+<section class="relative h-screen" style="background: #2b2b2b;">
+  <div class="absolute inset-0 overflow-hidden">
+    <div class="absolute inset-0" style="background: #2b2b2b; opacity: 0.7;"></div>
+    <img src="{{ url_for('static', filename='images/back2.png') }}" alt="Bistrô Aurora" class="w-full h-full object-cover object-center">
+  </div>
+
+  <!-- Hero Content -->
+  <div class="relative z-20 h-full flex items-center justify-center text-center px-4">
+    <div class="max-w-3xl">
+      <div class="mb-8">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Bistrô Aurora" class="mx-auto h-48 md:h-64 lg:h-72 xl:h-80 transform hover:scale-105 transition-all duration-300">
+      </div>
+    
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <a href="/reserva" class="btn-aurora home-effect text-lg"><span>Faça sua Reserva</span></a>
+        <a href="/cardapio" class="btn-aurora home-effect text-lg"><span>Ver Cardápio</span></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scroll Indicator -->
+  <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce z-20">
+    <i class="fas fa-chevron-down" style="color: #ffe600;"></i>
+  </div>
+</section>
+
+<!-- Especialidades Section -->
+<section class="py-20 bg-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-16">
+      <h2 class="text-3xl md:text-4xl font-playfair font-bold text-aurora-dark mb-4">
+        Nossas Especialidades
+      </h2>
+      <p class="text-gray-600 max-w-2xl mx-auto">
+        Descubra pratos únicos preparados com ingredientes selecionados e técnicas refinadas
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      {% for prato in pratos_destaque %}
+      <div class="food-card group">
+        <div class="relative overflow-hidden rounded-2xl">
+          <img src="{{ prato.imagem }}" alt="{{ prato.nome }}" class="w-full h-64 object-cover">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+            <div class="absolute bottom-0 left-0 right-0 p-6 text-white">
+              <h3 class="text-xl font-semibold mb-2">{{ prato.nome }}</h3>
+              <p class="text-sm opacity-90 mb-4">{{ prato.descricao }}</p>
+              <span class="price-tag">R$ {{ "%.2f"|format(prato.preco) }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Experience Section -->
+<section class="Experience Section">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+      <div class="space-y-6">
+        <h2 class="text-3xl md:text-4xl font-playfair font-bold text-aurora-dark">
+          Uma Experiência Única
+        </h2>
+        <p class="text-gray-600">
+          No Bistrô Aurora, cada detalhe é cuidadosamente pensado para proporcionar momentos inesquecíveis. 
+          Nossa equipe de chefs premiados combina técnicas clássicas com toques contemporâneos para criar 
+          pratos que são verdadeiras obras de arte.
+        </p>
+        <ul class="space-y-4">
+          <li class="flex items-center space-x-3">
+            <i class="fas fa-check-circle text-aurora-primary"></i>
+            <span>Ingredientes frescos e selecionados</span>
+          </li>
+          <li class="flex items-center space-x-3">
+            <i class="fas fa-check-circle text-aurora-primary"></i>
+            <span>Ambiente sofisticado e acolhedor</span>
+          </li>
+          <li class="flex items-center space-x-3">
+            <i class="fas fa-check-circle text-aurora-primary"></i>
+            <span>Carta de vinhos premium</span>
+          </li>
+        </ul>
+      </div>
+      <div class="relative">
+        <img src="{{ url_for('static', filename='images/avalia.png') }}" alt="Experiência Bistrô Aurora" 
+             class="rounded-2xl shadow-xl">
+             <div class="absolute -bottom-6 -right-6 bg-white p-6 rounded-xl shadow-lg" style="min-width: 300px;">
+              <div class="slider-container relative" style="max-width: 400px; margin: 0 auto;">
+                <button class="slider-nav prev">
+                  <i class="fas fa-chevron-left"></i>
+                </button>
+                <button class="slider-nav next">
+                  <i class="fas fa-chevron-right"></i>
+                </button>
+                
+                <div class="slider-wrapper" id="reviews-slider">
+                  <!-- Avaliação 1 (Principal) -->
+                  <div class="slider-item active">
+                    <div class="rounded-xl p-6 bg-white shadow-lg">
+                      <div class="text-yellow-500 text-lg mb-2">★★★★★</div>
+                      <p class="text-gray-600 text-sm italic mb-2">"Ambiente acolhedor e pratos incríveis. Voltarei sempre!"</p>
+                      <div class="text-aurora-primary text-xs font-semibold">João Santos</div>
+                    </div>
+                  </div>
+                  
+                  <!-- Avaliação 2 -->
+                  <div class="slider-item">
+                    <div class="rounded-xl p-6 bg-white shadow-lg">
+                      <div class="text-yellow-500 text-lg mb-2">★★★★</div>
+                      <p class="text-gray-600 text-sm italic mb-2">"O chef está de parabéns! Experiência gastronômica única."</p>
+                      <div class="text-aurora-primary text-xs font-semibold">Ana Oliveira</div>
+                    </div>
+                  </div>
+                  
+                  <!-- Avaliação 3 -->
+                  <div class="slider-item">
+                    <div class="rounded-xl p-6 bg-white shadow-lg">
+                      <div class="text-yellow-500 text-lg mb-2">★★★★★</div>
+                      <p class="text-gray-600 text-sm italic mb-2">"Atendimento impecável e pratos maravilhosos."</p>
+                      <div class="text-aurora-primary text-xs font-semibold">Pedro Costa</div>
+                    </div>
+                  </div>
+                </div>
+                
+                <!-- Indicadores -->
+                <div class="flex justify-center gap-2 mt-6">
+                  <div class="h-2 w-2 rounded-full bg-aurora-primary indicator-dot"></div>
+                  <div class="h-2 w-2 rounded-full bg-gray-300 indicator-dot"></div>
+                  <div class="h-2 w-2 rounded-full bg-gray-300 indicator-dot"></div>
+              </div>
+            </div>
+         </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Instagram Feed -->
+<section class="py-20 bg-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-12">
+      <h2 class="text-3xl md:text-4xl font-playfair font-bold text-aurora-dark mb-4">
+        @bistroaurora
+      </h2>
+      <p class="text-gray-600">
+        Siga-nos no Instagram e fique por dentro das novidades
+      </p>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      {% for i in range(4) %}
+      <a href="#" class="block relative aspect-square overflow-hidden rounded-xl group">
+        <img src="{{ url_for('static', filename='images/insta.png') }}"
+             alt="Instagram Bistrô Aurora" class="w-full h-full object-cover transition duration-300 group-hover:scale-110">
+        <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+          <i class="fab fa-instagram text-white text-3xl"></i>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('fade-in');
+        }
+      });
+    }, {
+      threshold: 0.1
+    });
+
+    document.querySelectorAll('section > div').forEach((el) => observer.observe(el));
+  });
+</script>
+<script src="{{ url_for('static', filename='js/avalia.js') }}"></script>
+{% endblock %}

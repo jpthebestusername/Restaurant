@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+
+{% block title %}Reservas - Bistrô Aurora{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="relative py-20" style="background: #2b2b2b;">
+  <div class="absolute inset-0 overflow-hidden">
+    <div class="absolute inset-0" style="background: #2b2b2b; opacity: 0.7;"></div>
+  </div>
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center" style="color: #ffe600;">
+    <h1 class="text-4xl md:text-5xl lg:text-6xl font-playfair font-bold mb-6">Faça sua Reserva</h1>
+    <p class="text-xl max-w-2xl mx-auto" style="color: #cccccc;">
+      Reserve sua mesa e prepare-se para uma experiência gastronômica inesquecível
+    </p>
+  </div>
+</section>
+
+<!-- Reservation Form Section -->
+<section class="py-16 bg-aurora-light">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+      <div class="p-8 md:p-12">
+        <form id="reservationForm" method="POST" action="{{ url_for('reserva') }}" class="space-y-8">
+          
+          <!-- Informações Pessoais -->
+          <div class="space-y-6">
+            <h3 class="text-2xl font-playfair font-bold text-aurora-dark">Informações Pessoais</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label for="nome" class="block text-sm font-medium text-gray-700 mb-1">Nome Completo</label>
+                <input type="text" name="nome" id="nome" required
+                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-aurora-primary focus:border-transparent"
+                       placeholder="Digite seu nome completo">
+              </div>
+              <div>
+                <label for="email" class="block text-sm font-medium text-gray-700 mb-1">E-mail</label>
+                <input type="email" name="email" id="email" required
+                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-aurora-primary focus:border-transparent"
+                       placeholder="seu@email.com">
+              </div>
+              <div>
+                <label for="telefone" class="block text-sm font-medium text-gray-700 mb-1">Telefone</label>
+                <input type="tel" name="telefone" id="telefone" required
+                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-aurora-primary focus:border-transparent"
+                       placeholder="(11) 99999-9999">
+              </div>
+              <div>
+                <label for="pessoas" class="block text-sm font-medium text-gray-700 mb-1">Número de Pessoas</label>
+                <select name="pessoas" id="pessoas" required
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-aurora-primary focus:border-transparent">
+                  <option value="">Selecione</option>
+                  {% for i in range(1, 11) %}
+                  <option value="{{ i }}">{{ i }} pessoa{{ 's' if i > 1 else '' }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Data e Hora -->
+          <div class="space-y-6">
+            <h3 class="text-2xl font-playfair font-bold text-aurora-dark">Data e Hora</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label for="data" class="block text-sm font-medium text-gray-700 mb-1">Data</label>
+                <input type="date" name="data" id="data" required
+                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-aurora-primary focus:border-transparent"
+                       min="{{ hoje }}">
+              </div>
+              <div>
+                <label for="hora" class="block text-sm font-medium text-gray-700 mb-1">Horário</label>
+                <select name="hora" id="hora" required
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-aurora-primary focus:border-transparent">
+                  <option value="">Selecione</option>
+                  {% for hora in horarios_disponiveis %}
+                  <option value="{{ hora }}">{{ hora }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Preferências -->
+          <div class="space-y-6">
+            <h3 class="text-2xl font-playfair font-bold text-aurora-dark">Preferências</h3>
+            <div class="space-y-4">
+              <div>
+                <label for="ocasiao" class="block text-sm font-medium text-gray-700 mb-1">Ocasião Especial</label>
+                <select name="ocasiao" id="ocasiao"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-aurora-primary focus:border-transparent">
+                  <option value="">Selecione (opcional)</option>
+                  <option value="aniversario">Aniversário</option>
+                  <option value="casamento">Casamento</option>
+                  <option value="negocios">Reunião de Negócios</option>
+                  <option value="romantico">Jantar Romântico</option>
+                  <option value="outro">Outro</option>
+                </select>
+              </div>
+              <div>
+                <label for="observacoes" class="block text-sm font-medium text-gray-700 mb-1">Observações Especiais</label>
+                <textarea name="observacoes" id="observacoes" rows="4"
+                          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-aurora-primary focus:border-transparent"
+                          placeholder="Informe aqui suas preferências, restrições alimentares ou outras observações importantes"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Termos e Condições -->
+          <div class="space-y-4">
+            <div class="flex items-start">
+              <div class="flex items-center h-5">
+                <input type="checkbox" name="termos" id="termos" required
+                       class="h-4 w-4 text-aurora-primary focus:ring-aurora-primary border-gray-300 rounded">
+              </div>
+              <div class="ml-3">
+                <label for="termos" class="text-sm text-gray-600">
+                  Concordo com os <a href="#" class="text-aurora-primary hover:underline">termos e condições</a> da reserva
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="pt-4">
+            <button type="submit" class="w-full btn-aurora py-4 text-lg font-semibold">
+              Confirmar Reserva
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Informações Adicionais -->
+<section class="py-16 bg-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div class="text-center p-6">
+        <i class="fas fa-clock text-4xl text-aurora-primary mb-4"></i>
+        <h3 class="text-xl font-semibold mb-2">Horário de Funcionamento</h3>
+        <ul class="space-y-2 text-gray-600">
+          <li>Segunda - Sexta: 11:30 - 23:00</li>
+          <li>Sábado: 11:30 - 00:00</li>
+          <li>Domingo: 11:30 - 22:00</li>
+        </ul>
+      </div>
+      <div class="text-center p-6">
+        <i class="fas fa-map-marker-alt text-4xl text-aurora-primary mb-4"></i>
+        <h3 class="text-xl font-semibold mb-2">Localização</h3>
+        <p class="text-gray-600">
+          Rua totalmente nova 93<br>
+          Centro - São Paulo<br>
+          CEP: 01234-567
+        </p>
+      </div>
+      <div class="text-center p-6">
+        <i class="fas fa-phone-alt text-4xl text-aurora-primary mb-4"></i>
+        <h3 class="text-xl font-semibold mb-2">Contato</h3>
+        <p class="text-gray-600">
+          Tel: (11) 1234-5678<br>
+          WhatsApp: (11) 98765-4321<br>
+          contato@bistroaurora.com
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Validação do formulário
+  const form = document.getElementById('reservationForm');
+  const inputs = form.querySelectorAll('input, select, textarea');
+
+  inputs.forEach(input => {
+    input.addEventListener('invalid', (e) => {
+      e.preventDefault();
+      input.classList.add('border-red-500');
+      
+      const errorMessage = input.dataset.error || 'Este campo é obrigatório';
+      const existingError = input.parentNode.querySelector('.text-red-500');
+      
+      if (!existingError) {
+        const errorDiv = document.createElement('div');
+        errorDiv.className = 'text-red-500 text-sm mt-1';
+        errorDiv.textContent = errorMessage;
+        input.parentNode.appendChild(errorDiv);
+      }
+    });
+
+    input.addEventListener('input', () => {
+      input.classList.remove('border-red-500');
+      const errorDiv = input.parentNode.querySelector('.text-red-500');
+      if (errorDiv) {
+        errorDiv.remove();
+      }
+    });
+  });
+
+  // Formatação do telefone
+  const telefone = document.getElementById('telefone');
+  telefone.addEventListener('input', (e) => {
+    let value = e.target.value.replace(/\D/g, '');
+    if (value.length > 11) value = value.slice(0, 11);
+    
+    if (value.length > 2) {
+      value = `(${value.slice(0, 2)}) ${value.slice(2)}`;
+    }
+    if (value.length > 9) {
+      value = `${value.slice(0, 9)}-${value.slice(9)}`;
+    }
+    
+    e.target.value = value;
+  });
+
+  // Data mínima
+  const dataInput = document.getElementById('data');
+  const hoje = new Date().toISOString().split('T')[0];
+  dataInput.min = hoje;
+
+  // Verificação de disponibilidade
+  const checkDisponibilidade = async () => {
+    const data = dataInput.value;
+    const pessoas = document.getElementById('pessoas').value;
+    
+    if (data && pessoas) {
+      try {
+        const response = await fetch(`/api/disponibilidade?data=${data}&pessoas=${pessoas}`);
+        const horarios = await response.json();
+        
+        const horaSelect = document.getElementById('hora');
+        horaSelect.innerHTML = '<option value="">Selecione</option>';
+        
+        horarios.forEach(horario => {
+          const option = document.createElement('option');
+          option.value = horario;
+          option.textContent = horario;
+          horaSelect.appendChild(option);
+        });
+      } catch (error) {
+        console.error('Erro ao verificar disponibilidade:', error);
+      }
+    }
+  };
+
+  dataInput.addEventListener('change', checkDisponibilidade);
+  document.getElementById('pessoas').addEventListener('change', checkDisponibilidade);
+</script>
+{% endblock %}

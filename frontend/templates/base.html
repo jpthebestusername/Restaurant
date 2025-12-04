@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Bistrô Aurora{% endblock %}</title>
+  
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&family=Poppins:wght@300;400;500;600&family=Baloo+2:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'aurora-primary': '#1a1b3f',
+            'aurora-secondary': '#4b1b78',
+            'aurora-accent': '#7b2cbf',
+            'aurora-highlight': '#00d4ff',
+            'aurora-dark': '#0d0d2b',
+            'aurora-light': '#f0f2ff'
+          },
+          fontFamily: {
+            'playfair': ['"Playfair Display"', 'serif'],
+            'poppins': ['Poppins', 'sans-serif'],
+            'dancing-script': ['"Dancing Script"', 'cursive'],
+            'baloo': ['"Baloo 2"', 'cursive']
+          },
+          backgroundImage: {
+            'site-pattern': "url('/static/images/back2.png')"
+          }
+        }
+      }
+    }
+  </script>
+  
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  
+  {% block extra_css %}{% endblock %}
+
+  <style>
+    .animate-fade-up {
+      animation: fadeUp 1s ease-out forwards;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .glow {
+      box-shadow: 0 0 20px rgba(255, 90, 90, 0.4), 0 0 40px rgba(255, 90, 150, 0.2);
+    }
+    body {
+      min-height: 100vh;
+      position: relative;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+    
+    .content-wrapper {
+      position: relative;
+      z-index: 1;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+    }
+    
+    main {
+      flex-grow: 1;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+    }
+
+    footer {
+      width: 100%;
+      margin: 0;
+      padding: 2rem 0;
+    }
+    
+    .glass-effect {
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    }
+    
+    .neon-border {
+      position: relative;
+    }
+    
+    .neon-border::after {
+      content: '';
+      position: absolute;
+      top: -1px;
+      left: -1px;
+      right: -1px;
+      bottom: -1px;
+      background: linear-gradient(45deg, #ffe600, #2b2b2b, #ffe600);
+      border-radius: inherit;
+      z-index: -1;
+      animation: borderGlow 3s linear infinite;
+    }
+    
+    @keyframes borderGlow {
+      0% {
+        opacity: 0.5;
+      }
+      50% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0.5;
+      }
+    }
+  </style>
+
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <div class="mobile-overlay"></div>
+  <div class="content-wrapper">
+    <!-- Header -->
+    {% include 'partials/_header.html' %}
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="fixed top-20 right-4 z-50 space-y-4">
+          {% for category, message in messages %}
+            <div class="flash-message glass-effect neon-border p-4 rounded-lg {% if category == 'error' %}border-red-500{% else %}border-aurora-highlight{% endif %}">
+              <div class="flex items-center">
+                <div class="flex-shrink-0">
+                  {% if category == 'error' %}
+                    <i class="fas fa-exclamation-circle text-red-500"></i>
+                  {% else %}
+                    <i class="fas fa-check-circle text-aurora-highlight"></i>
+                  {% endif %}
+                </div>
+                <div class="ml-3">
+                  <p class="text-aurora-light">{{ message }}</p>
+                </div>
+                <div class="ml-auto pl-3">
+                  <button class="close-flash text-aurora-light hover:text-aurora-highlight transition-colors">
+                    <i class="fas fa-times"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main class="flex-grow relative z-10">
+      {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    {% if show_footer is not defined or show_footer %}
+        {% include 'partials/_footer.html' %}
+    {% endif %}
+  </div>
+
+  <!-- Scripts -->
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+  
+  <script>
+    // Flash Message Handling
+    document.querySelectorAll('.close-flash').forEach(button => {
+      button.addEventListener('click', () => {
+        const flashMessage = button.closest('.flash-message');
+        flashMessage.classList.add('fade-out');
+        setTimeout(() => {
+          flashMessage.remove();
+        }, 300);
+      });
+    });
+    
+    // Auto-hide flash messages after 5 seconds
+    setTimeout(() => {
+      document.querySelectorAll('.flash-message').forEach(message => {
+        message.classList.add('fade-out');
+        setTimeout(() => {
+          message.remove();
+        }, 300);
+      });
+    }, 5000);
+  </script>
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

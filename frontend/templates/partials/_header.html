@@ -1,0 +1,52 @@
+<header class="fixed w-full top-0 left-0 z-50 bg-white/95 backdrop-blur-sm shadow-sm transition-all duration-300">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex justify-between items-center py-4">
+      <!-- Logo -->
+      <a href="/" class="flex items-center space-x-2">
+        <span class="text-2xl font-playfair font-bold transition-all duration-300" style="color: #2b2b2b; background: rgba(255, 230, 0, 0.8); padding: 0 0.5rem; border-radius: 6px;">Bistrô Aurora</span>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden md:flex items-center space-x-8">
+        <a href="/" class="nav-link text-aurora-dark opacity-90 hover:opacity-100 hover:text-aurora-primary/80 transition-all duration-300">
+          <i class="fas fa-home mr-1"></i> Início
+        </a>
+        <a href="/cardapio" class="nav-link text-aurora-dark opacity-90 hover:opacity-100 hover:text-aurora-primary/80 transition-all duration-300">
+          <i class="fas fa-utensils mr-1"></i> Cardápio
+        </a>
+        <a href="/reserva" class="nav-link text-aurora-dark opacity-90 hover:opacity-100 hover:text-aurora-primary/80 transition-all duration-300">
+          <i class="far fa-calendar-alt mr-1"></i> Reserva
+        </a>
+        <a href="/login" class="btn-aurora opacity-90 hover:opacity-100 transition-all duration-300">
+          <i class="fas fa-user mr-1"></i> Entrar
+        </a>
+      </nav>
+
+      <!-- Mobile Menu Button -->
+      <button class="md:hidden text-aurora-dark opacity-90 hover:opacity-100 hover:text-aurora-primary/80 transition-all duration-300" id="mobile-menu-button">
+        <i class="fas fa-bars text-2xl"></i>
+      </button>
+    </div>
+
+    <!-- Mobile Navigation -->
+    <div class="md:hidden hidden" id="mobile-menu">
+      <div class="px-2 pt-2 pb-3 space-y-1">
+        <a href="/" class="block px-3 py-2 rounded-md text-base font-medium text-aurora-dark opacity-90 hover:opacity-100 hover:text-aurora-primary/80 hover:bg-gray-50/50 transition-all duration-300">
+          <i class="fas fa-home mr-2"></i> Início
+        </a>
+        <a href="/cardapio" class="block px-3 py-2 rounded-md text-base font-medium text-aurora-dark opacity-90 hover:opacity-100 hover:text-aurora-primary/80 hover:bg-gray-50/50 transition-all duration-300">
+          <i class="fas fa-utensils mr-2"></i> Cardápio
+        </a>
+        <a href="/reserva" class="block px-3 py-2 rounded-md text-base font-medium text-aurora-dark opacity-90 hover:opacity-100 hover:text-aurora-primary/80 hover:bg-gray-50/50 transition-all duration-300">
+          <i class="far fa-calendar-alt mr-2"></i> Reserva
+        </a>
+        <a href="/login" class="block px-3 py-2 rounded-md text-base font-medium bg-aurora-primary text-white opacity-90 hover:opacity-100 hover:bg-opacity-80 transition-all duration-300 btn-login">
+          <i class="fas fa-user mr-2"></i> Entrar
+        </a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Espaçamento para compensar o header fixo -->
+<div class="h-20"></div>

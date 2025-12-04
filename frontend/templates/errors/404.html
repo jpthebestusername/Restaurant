@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Página não encontrada - Bistrô Aurora{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center bg-aurora-light py-12 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-lg w-full text-center space-y-8">
+    <!-- Ilustração do Erro -->
+    <div class="relative">
+      <div class="text-9xl font-playfair font-bold text-aurora-primary opacity-10">
+        404
+      </div>
+      <div class="absolute inset-0 flex items-center justify-center">
+        <i class="fas fa-utensils text-6xl text-aurora-primary"></i>
+      </div>
+    </div>
+
+    <!-- Mensagem de Erro -->
+    <div>
+      <h1 class="text-4xl font-playfair font-bold text-aurora-dark mb-4">
+        Página não encontrada
+      </h1>
+      <p class="text-gray-600 text-lg mb-8">
+        Parece que o prato que você procura não está em nosso cardápio.
+      </p>
+    </div>
+
+    <!-- Sugestões -->
+    <div class="bg-white rounded-2xl shadow-lg p-8">
+      <h2 class="text-xl font-semibold text-aurora-dark mb-6">
+        Que tal experimentar estas opções?
+      </h2>
+      <div class="space-y-4">
+        <a href="/" class="block p-4 rounded-lg bg-aurora-light hover:bg-opacity-80 transition-colors">
+          <i class="fas fa-home text-aurora-primary mr-2"></i>
+          Voltar para a Página Inicial
+        </a>
+        <a href="/cardapio" class="block p-4 rounded-lg bg-aurora-light hover:bg-opacity-80 transition-colors">
+          <i class="fas fa-utensils text-aurora-primary mr-2"></i>
+          Ver nosso Cardápio
+        </a>
+        <a href="/reserva" class="block p-4 rounded-lg bg-aurora-light hover:bg-opacity-80 transition-colors">
+          <i class="far fa-calendar-alt text-aurora-primary mr-2"></i>
+          Fazer uma Reserva
+        </a>
+      </div>
+    </div>
+
+    <!-- Contato -->
+    <div class="text-center">
+      <p class="text-gray-600">
+        Precisa de ajuda?
+        <a href="/contato" class="text-aurora-primary hover:underline">
+          Entre em contato conosco
+        </a>
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- Animação de Fundo -->
+<div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+  <div class="absolute inset-0 bg-gradient-to-br from-aurora-light to-white opacity-50"></div>
+  <div class="absolute top-0 left-0 w-full h-full">
+    <svg class="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <path d="M0,0 L100,0 L100,100 L0,100 Z" fill="none" stroke="currentColor" stroke-width="0.1" class="text-aurora-primary opacity-10">
+        <animate attributeName="d" 
+                 dur="20s" 
+                 repeatCount="indefinite" 
+                 values="M0,0 L100,0 L100,100 L0,100 Z;
+                         M0,0 L90,10 L100,90 L10,100 Z;
+                         M0,0 L100,0 L100,100 L0,100 Z">
+        </animate>
+      </path>
+    </svg>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Animação suave para os links
+  document.querySelectorAll('a').forEach(link => {
+    link.addEventListener('mouseenter', function() {
+      this.style.transform = 'translateY(-2px)';
+      this.style.transition = 'transform 0.2s ease';
+    });
+    
+    link.addEventListener('mouseleave', function() {
+      this.style.transform = 'translateY(0)';
+    });
+  });
+</script>
+{% endblock %}

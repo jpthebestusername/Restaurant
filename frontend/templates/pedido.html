@@ -1,0 +1,566 @@
+{% extends "base.html" %}
+
+{% block title %}Acompanhar Pedido - Bistrô Aurora{% endblock %}
+
+{% block extra_css %}
+<style>
+  body {
+    min-height: 100vh;
+    background-size: cover;
+    backdrop-filter: blur(6px);
+  }
+
+  .pedido-container {
+    background: rgba(255,255,255,0.10);
+    border-radius: 32px;
+    box-shadow: 0 8px 32px rgba(43, 43, 43, 0.562);
+    padding: 2.5rem;
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .order-details-card {
+    background: rgba(255,255,255,0.95);
+    border-radius: 24px;
+    padding: 2rem;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    margin-bottom: 2rem;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .order-details-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 40px rgba(255, 230, 0, 0.1);
+  }
+
+  .order-details-title {
+    color: #2b2b2b;
+    font-size: 1.75rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    font-family: 'Playfair Display', serif;
+    border-bottom: 3px solid #ffe600;
+    padding-bottom: 0.75rem;
+    position: relative;
+    display: inline-block;
+  }
+
+  .order-details-title::after {
+    content: '';
+    position: absolute;
+    bottom: -3px;
+    left: 0;
+    width: 40%;
+    height: 3px;
+    background: #2b2b2b;
+  }
+
+  .order-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    padding: 1.25rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    transition: background-color 0.3s ease;
+    border-radius: 12px;
+    margin-bottom: 0.5rem;
+  }
+
+  .order-item:hover {
+    background: rgba(255, 230, 0, 0.05);
+  }
+
+  .order-item:last-child {
+    border-bottom: none;
+  }
+
+  .order-item-details {
+    flex: 1;
+  }
+
+  .order-item-name {
+    font-weight: 600;
+    color: #2b2b2b;
+    margin-bottom: 0.5rem;
+    font-size: 1.1rem;
+  }
+
+  .order-item-obs {
+    font-size: 0.9rem;
+    color: #666;
+    font-style: italic;
+    padding: 0.5rem;
+    background: rgba(43,43,43,0.05);
+    border-radius: 8px;
+    margin-top: 0.5rem;
+  }
+
+  .order-item-price {
+    color: #2b2b2b;
+    font-weight: 600;
+    margin-left: 1rem;
+    font-size: 1.1rem;
+    background: #ffe600;
+    padding: 0.5rem 1rem;
+    border-radius: 50px;
+  }
+
+  .order-summary {
+    margin-top: 2rem;
+    padding: 1.5rem;
+    background: rgba(43,43,43,0.03);
+    border-radius: 16px;
+  }
+
+  .order-summary-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    color: #2b2b2b;
+    padding: 0.5rem 0;
+  }
+
+  .order-total {
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: #2b2b2b;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 2px solid #ffe600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .order-total span:last-child {
+    background: #ffe600;
+    padding: 0.5rem 1.5rem;
+    border-radius: 50px;
+    font-weight: 700;
+  }
+
+  .actions-container {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2rem;
+    justify-content: center;
+  }
+
+  .action-button {
+    padding: 0.75rem 1.5rem;
+    border-radius: 50px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .primary-button {
+    background: #ffe600;
+    color: #2b2b2b;
+  }
+
+  .primary-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(255, 230, 0, 0.3);
+  }
+
+  .secondary-button {
+    background: rgba(43,43,43,0.1);
+    color: #2b2b2b;
+  }
+
+  .secondary-button:hover {
+    background: rgba(43,43,43,0.2);
+    transform: translateY(-2px);
+  }
+
+  .empty-cart {
+    text-align: center;
+    padding: 3rem;
+    color: #666;
+  }
+
+  .empty-cart i {
+    font-size: 4rem;
+    color: #ffe600;
+    margin-bottom: 1rem;
+  }
+
+  .empty-cart p {
+    font-size: 1.2rem;
+    margin-bottom: 1rem;
+  }
+
+  /* Novos estilos para a seção de pagamento */
+  .payment-section {
+    margin-top: 2rem;
+    padding: 1.5rem;
+    background: rgba(255,255,255,0.9);
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+  }
+
+  .payment-title {
+    color: #2b2b2b;
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    font-family: 'Playfair Display', serif;
+    border-bottom: 2px solid #ffe600;
+    padding-bottom: 0.5rem;
+    display: inline-block;
+  }
+
+  .payment-methods {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .payment-method {
+    display: flex;
+    align-items: center;
+    padding: 1rem;
+    border-radius: 12px;
+    background: rgba(43,43,43,0.03);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 1px solid transparent;
+  }
+
+  .payment-method:hover {
+    background: rgba(255, 230, 0, 0.1);
+  }
+
+  .payment-method.active {
+    border-color: #ffe600;
+    background: rgba(255, 230, 0, 0.15);
+  }
+
+  .payment-method input {
+    margin-right: 1rem;
+  }
+
+  .payment-method-label {
+    flex: 1;
+    display: flex;
+    align-items: center;
+  }
+
+  .payment-icon {
+    margin-right: 1rem;
+    font-size: 1.5rem;
+    color: #2b2b2b;
+  }
+
+  .payment-details {
+    margin-top: 1.5rem;
+    padding: 1.5rem;
+    background: rgba(43,43,43,0.03);
+    border-radius: 12px;
+    display: none;
+  }
+
+  .payment-details.active {
+    display: block;
+  }
+
+  .qr-code-container {
+    text-align: center;
+    padding: 1rem;
+  }
+
+  .qr-code {
+    width: 200px;
+    height: 200px;
+    background: #fff;
+    margin: 0 auto 1rem;
+    border: 1px solid rgba(0,0,0,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #666;
+    font-size: 0.9rem;
+  }
+
+  .qr-code-instructions {
+    font-size: 0.9rem;
+    color: #666;
+    margin-bottom: 1rem;
+  }
+
+  .change-input {
+    display: none;
+    margin-top: 1rem;
+  }
+
+  .change-input.active {
+    display: block;
+  }
+
+  .form-group {
+    margin-bottom: 1rem;
+  }
+
+  .form-label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    color: #2b2b2b;
+  }
+
+  .form-control {
+    width: 100%;
+    padding: 0.75rem;
+    border-radius: 8px;
+    border: 1px solid rgba(43,43,43,0.2);
+    background: rgba(255,255,255,0.8);
+    transition: all 0.3s ease;
+  }
+
+  .form-control:focus {
+    outline: none;
+    border-color: #ffe600;
+    box-shadow: 0 0 0 3px rgba(255, 230, 0, 0.2);
+  }
+
+  .submit-button {
+    width: 100%;
+    padding: 1rem;
+    border-radius: 50px;
+    background: #ffe600;
+    color: #2b2b2b;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 1.5rem;
+  }
+
+  .submit-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(255, 230, 0, 0.3);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-12">
+    <div class="pedido-container">
+        <div class="order-details-card">
+            <h2 class="order-details-title">Detalhes do Pedido</h2>
+            {% if pedido and pedido.itens %}
+                {% for item in pedido.itens %}
+                <div class="order-item">
+                    <div class="order-item-details">
+                        <h3 class="order-item-name">{{ item.name }}</h3>
+                        {% if item.observation %}
+                        <div class="order-item-obs">{{ item.observation }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="order-item-price">{{ item.price|format_price }} x {{ item.quantity }}</div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-cart">
+                    <i class="fas fa-shopping-basket"></i>
+                    <p>Seu pedido está vazio.</p>
+                </div>
+            {% endif %}
+            <div class="order-summary">
+                <div class="order-summary-row">
+                    <span>Subtotal</span>
+                    <span>{{ pedido.subtotal|format_price }}</span>
+                </div>
+                <div class="order-summary-row">
+                    <span>Taxa de entrega</span>
+                    <span>{{ pedido.taxa_entrega|format_price }}</span>
+                </div>
+                <div class="order-total">
+                    <span>Total</span>
+                    <span>{{ pedido.total|format_price }}</span>
+                </div>
+            </div>
+
+            <!-- Seção de Pagamento -->
+            <div class="payment-section">
+                <h3 class="payment-title">Forma de Pagamento</h3>
+                
+                <div class="payment-methods">
+                    <!-- Opção PIX -->
+                    <div class="payment-method" onclick="selectPaymentMethod('pix')">
+                        <input type="radio" id="pix" name="payment-method" value="pix">
+                        <label for="pix" class="payment-method-label">
+                            <i class="fas fa-qrcode payment-icon"></i>
+                            <span>PIX</span>
+                        </label>
+                    </div>
+                    
+                    <!-- Opção Cartão de Crédito -->
+                    <div class="payment-method" onclick="selectPaymentMethod('credit')">
+                        <input type="radio" id="credit" name="payment-method" value="credit">
+                        <label for="credit" class="payment-method-label">
+                            <i class="far fa-credit-card payment-icon"></i>
+                            <span>Cartão de Crédito</span>
+                        </label>
+                    </div>
+                    
+                    <!-- Opção Cartão de Débito -->
+                    <div class="payment-method" onclick="selectPaymentMethod('debit')">
+                        <input type="radio" id="debit" name="payment-method" value="debit">
+                        <label for="debit" class="payment-method-label">
+                            <i class="fas fa-credit-card payment-icon"></i>
+                            <span>Cartão de Débito</span>
+                        </label>
+                    </div>
+                    
+                    <!-- Opção Dinheiro -->
+                    <div class="payment-method" onclick="selectPaymentMethod('cash')">
+                        <input type="radio" id="cash" name="payment-method" value="cash">
+                        <label for="cash" class="payment-method-label">
+                            <i class="fas fa-money-bill-wave payment-icon"></i>
+                            <span>Dinheiro</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <!-- Detalhes do PIX -->
+                <div id="pix-details" class="payment-details">
+                    <div class="qr-code-container">
+                        <div class="qr-code">
+                          <img src="{{ url_for('static', filename='images/qrcode.png') }}" alt="QR Code PIX" class="qr-code-img" />
+                        </div>
+                        <p class="qr-code-instructions">Escaneie o QR Code acima usando o aplicativo do seu banco para realizar o pagamento via PIX.</p>
+                        <p>Ou copie o código abaixo:</p>
+                        <div class="form-control" style="text-align: center; font-family: monospace; cursor: pointer;" onclick="copyPixCode()">
+                            00020126580014BR.GOV.BCB.PIX0136123e4567-e12b-12d1-a456-4266554400005204000053039865405{{ pedido.total|format_price|replace('R$', '')|replace(',', '') }}5802BR5913BISTRO AURORA6009SAO PAULO62070503***6304
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Detalhes do Cartão (Crédito/Débito) -->
+                <div id="card-details" class="payment-details">
+                    <div class="form-group">
+                        <label for="card-number" class="form-label">Número do Cartão</label>
+                        <input type="text" id="card-number" class="form-control" placeholder="1234 5678 9012 3456">
+                    </div>
+                    <div class="form-group">
+                        <label for="card-name" class="form-label">Nome no Cartão</label>
+                        <input type="text" id="card-name" class="form-control" placeholder="Como escrito no cartão">
+                    </div>
+                    <div style="display: flex; gap: 1rem;">
+                        <div class="form-group" style="flex: 1;">
+                            <label for="card-expiry" class="form-label">Validade</label>
+                            <input type="text" id="card-expiry" class="form-control" placeholder="MM/AA">
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label for="card-cvv" class="form-label">CVV</label>
+                            <input type="text" id="card-cvv" class="form-control" placeholder="123">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Detalhes do Dinheiro -->
+                <div id="cash-details" class="payment-details">
+                    <div class="form-group">
+                        <label class="form-label">Você precisará de troco?</label>
+                        <div style="display: flex; gap: 1rem; margin-top: 0.5rem;">
+                            <button type="button" class="secondary-button" style="flex: 1;" onclick="toggleChangeInput(false)">Não</button>
+                            <button type="button" class="primary-button" style="flex: 1;" onclick="toggleChangeInput(true)">Sim</button>
+                        </div>
+                    </div>
+                    <div id="change-input" class="change-input">
+                        <div class="form-group">
+                            <label for="change-for" class="form-label">Troco para quanto?</label>
+                            <input type="text" id="change-for" class="form-control" placeholder="Ex: R$ 50,00">
+                        </div>
+                    </div>
+                </div>
+                
+                <form id="pedido-form" action="{{ url_for('finalizar_pedido') }}" method="POST">
+                  <div id="cart-hidden-fields"></div>
+                  <button type="submit" class="submit-button">
+                    <i class="fas fa-check-circle"></i> Confirmar Pedido
+                  </button>
+                </form>
+            </div>
+
+            <div class="actions-container">
+                <a href="{{ url_for('cardapio') }}" class="action-button secondary-button">
+                    <i class="fas fa-arrow-left"></i> Voltar ao Cardápio
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function selectPaymentMethod(method) {
+        // Desativa todos os detalhes de pagamento
+        document.querySelectorAll('.payment-details').forEach(el => {
+            el.classList.remove('active');
+        });
+        
+        // Remove a classe active de todos os métodos
+        document.querySelectorAll('.payment-method').forEach(el => {
+            el.classList.remove('active');
+        });
+        
+        // Ativa o método selecionado
+        const selectedMethod = document.querySelector(`input[value="${method}"]`);
+        if (selectedMethod) {
+            selectedMethod.checked = true;
+            selectedMethod.closest('.payment-method').classList.add('active');
+            
+            // Mostra os detalhes correspondentes
+            if (method === 'pix') {
+                document.getElementById('pix-details').classList.add('active');
+            } else if (method === 'credit' || method === 'debit') {
+                document.getElementById('card-details').classList.add('active');
+            } else if (method === 'cash') {
+                document.getElementById('cash-details').classList.add('active');
+            }
+        }
+    }
+    
+    function toggleChangeInput(show) {
+        const changeInput = document.getElementById('change-input');
+        if (show) {
+            changeInput.classList.add('active');
+        } else {
+            changeInput.classList.remove('active');
+        }
+    }
+    
+    function copyPixCode() {
+        const pixCode = document.querySelector('.form-control[style*="monospace"]').textContent;
+        navigator.clipboard.writeText(pixCode.trim()).then(() => {
+            alert('Código PIX copiado para a área de transferência!');
+        });
+    }
+    
+    // Seleciona PIX por padrão
+    document.addEventListener('DOMContentLoaded', function() {
+        selectPaymentMethod('pix');
+    });
+    
+    document.getElementById('pedido-form').addEventListener('submit', function(e) {
+  const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+  const hiddenFields = document.getElementById('cart-hidden-fields');
+  hiddenFields.innerHTML = '';
+  cart.forEach(item => {
+    hiddenFields.innerHTML += `
+      <input type="hidden" name="item" value="${item.name}">
+      <input type="hidden" name="quantidade" value="${item.quantity}">
+      <input type="hidden" name="preco" value="${item.price}">
+      <input type="hidden" name="image" value="${item.image}">
+    `;
+  });
+});
+  </script>
+{% endblock %}

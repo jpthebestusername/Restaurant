@@ -1,0 +1,2152 @@
+{% extends "base.html" %}
+
+{% block title %}Cardápio - Bistrô Aurora{% endblock %}
+
+{% block extra_css %}
+<style>
+  :root {
+    --aurora-gold: #ffe600;
+    --aurora-dark: #2b2b2b;
+    --aurora-light: rgba(0, 0, 0, 0.9);
+  }
+  
+  body {
+    min-height: 100vh;
+    background: url("{{ url_for('static', filename='images/ardapioback/cardapio.png') }}") no-repeat center center fixed;
+    background-size: cover;
+    backdrop-filter: blur(4px);
+    color: var(--aurora-light);
+    font-family: 'Montserrat', sans-serif;
+  }
+
+  /* Cards de Comida - Design Premium */
+  .food-card {
+    background: linear-gradient(135deg, rgba(255,255,255,0.12), rgba(255,255,255,0.08));
+    border-radius: 20px;
+    box-shadow: 0 6px 30px rgba(0,0,0,0.15);
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    border: 1px solid rgba(255,255,255,0.1);
+    overflow: hidden;
+    position: relative;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .food-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+    background: linear-gradient(
+      135deg,
+      rgba(255,230,0,0.05),
+      rgba(255,255,255,0.03),
+      rgba(255,230,0,0.05)
+    );
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+  }
+
+  .food-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 12px 40px rgba(255,230,0,0.15);
+    border-color: rgba(255,230,0,0.3);
+  }
+
+  .food-card:hover::after {
+    opacity: 1;
+  }
+
+  .food-card-img-container {
+    position: relative;
+    overflow: hidden;
+    border-radius: 20px 20px 0 0;
+    height: 240px;
+  }
+
+  .food-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    filter: brightness(0.95) saturate(1.05);
+  }
+
+  .food-card:hover img {
+    transform: scale(1.05);
+    filter: brightness(1) saturate(1.1);
+  }
+
+  .food-card-badge {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: rgba(0,0,0,0.7);
+    color: rgb(255, 255, 255);
+    padding: 0.25rem 0.75rem;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    backdrop-filter: blur(4px);
+    z-index: 2;
+  }
+
+  .food-card-content {
+    padding: 1.75rem;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .food-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+  }
+
+  .food-card-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: rgb(255, 255, 255);
+    margin: 0;
+    line-height: 1.3;
+    flex-grow: 1;
+  }
+
+  .price-tag {
+    background: var(--aurora-gold);
+    color: var(--aurora-dark);
+    padding: 0.35rem 1.25rem;
+    border-radius: 50px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    box-shadow: 0 4px 15px rgba(255,230,0,0.2);
+    margin-left: 1rem;
+    flex-shrink: 0;
+  }
+
+  .food-card-description {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.95rem;
+    line-height: 1.5;
+    margin-bottom: 1.5rem;
+    flex-grow: 1;
+  }
+
+  .food-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: auto;
+  }
+
+  .food-card-time {
+    display: flex;
+    align-items: center;
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 0.9rem;
+  }
+
+  .food-card-time i {
+    margin-right: 0.5rem;
+    color: var(--aurora-gold);
+  }
+
+  /* Botão Adicionar - Efeito Premium */
+  .add-to-cart-btn {
+    background: var(--aurora-gold);
+    color: var(--aurora-dark);
+    padding: 0.6rem 1.5rem;
+    border-radius: 50px;
+    font-weight: 600;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: none;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(255, 230, 0, 0.3);
+  }
+
+  .add-to-cart-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, rgba(255,255,255,0.3), transparent);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .add-to-cart-btn:hover {
+    transform: translateY(-3px) scale(1.03);
+    box-shadow: 0 6px 20px rgba(255, 230, 0, 0.4);
+  }
+
+  .add-to-cart-btn:hover::before {
+    opacity: 1;
+  }
+
+  .add-to-cart-btn:active {
+    transform: translateY(1px) scale(0.98);
+  }
+
+  /* Carrinho Flutuante - Design Premium */
+  .cart-floating {
+    position: fixed;
+    top: 120px;
+    right: 20px;
+    width: 320px;
+    max-height: 60vh;
+    transform: translateX(120%);
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    background: var(--aurora-dark);
+    border-radius: 16px;
+    border: 1px solid rgba(255,230,0,0.3);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    cursor: grab;
+  }
+
+  .cart-floating:active {
+    cursor: grabbing;
+  }
+
+  .cart-floating.visible {
+    transform: translateX(0);
+  }
+
+  .cart-header {
+    padding: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .cart-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .cart-close-btn {
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.6);
+    font-size: 1rem;
+    cursor: pointer;
+    transition: color 0.3s ease;
+  }
+
+  .cart-close-btn:hover {
+    color: var(--aurora-gold);
+  }
+
+  .cart-items {
+    flex-grow: 1;
+    overflow-y: auto;
+    padding: 0 1rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--aurora-gold) rgba(255,255,255,0.1);
+  }
+
+  .cart-items::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .cart-items::-webkit-scrollbar-track {
+    background: rgba(255,255,255,0.1);
+    border-radius: 3px;
+  }
+
+  .cart-items::-webkit-scrollbar-thumb {
+    background-color: var(--aurora-gold);
+    border-radius: 3px;
+  }
+
+  .cart-item {
+    padding: 1rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    transition: background-color 0.3s ease;
+  }
+
+  .cart-item:hover {
+    background: rgba(255,255,255,0.03);
+  }
+
+  .cart-item-img {
+    width: 50px;
+    height: 50px;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-right: 1rem;
+    flex-shrink: 0;
+  }
+
+  .cart-item-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .cart-item-name {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: white;
+    margin-bottom: 0.25rem;
+  }
+
+  .cart-item-price {
+    font-size: 0.9rem;
+    color: var(--aurora-gold);
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+
+  .quantity-control {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+
+  .quantity-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: none;
+    font-size: 0.8rem;
+  }
+
+  .quantity-btn:hover {
+    background: var(--aurora-gold);
+    color: var(--aurora-dark);
+    transform: scale(1.1);
+  }
+
+  .quantity-display {
+    min-width: 20px;
+    text-align: center;
+    font-weight: 500;
+    font-size: 0.9rem;
+  }
+
+  .remove-item-btn {
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.5);
+    cursor: pointer;
+    transition: color 0.3s ease;
+    font-size: 0.8rem;
+    margin-left: auto;
+  }
+
+  .remove-item-btn:hover {
+    color: #ff5555;
+  }
+
+  .cart-summary {
+    padding: 1rem;
+    background: rgba(0,0,0,0.3);
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .cart-total {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+
+  .cart-total-label {
+    color: rgba(255,255,255,0.7);
+    font-size: 0.9rem;
+  }
+
+  .cart-total-value {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: white;
+  }
+
+  .checkout-btn {
+    background: var(--aurora-gold);
+    color: var(--aurora-dark);
+    padding: 0.6rem 1rem;
+    border-radius: 24px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .checkout-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255,230,0,0.3);
+  }
+
+  /* Botão de Visualização do Carrinho */
+  .cart-preview {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: var(--aurora-gold);
+    color: var(--aurora-dark);
+    padding: 0.75rem 1.5rem;
+    border-radius: 50px;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    cursor: pointer;
+    font-weight: 600;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 100;
+    border: none;
+  }
+
+  .cart-preview:hover {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 6px 25px rgba(255,230,0,0.4);
+  }
+
+  .cart-preview:active {
+    transform: translateY(1px);
+  }
+
+  .cart-preview-count {
+    background: var(--aurora-dark);
+    color: var(--aurora-gold);
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  .cart-preview-total {
+    font-weight: 700;
+  }
+
+  /* Slider Premium */
+  .slider-container {
+    position: relative;
+    overflow: hidden;
+    padding: 0 60px;
+  }
+
+  .slider-wrapper {
+    display: flex;
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    gap: 2rem;
+    padding: 1rem 0;
+  }
+
+  .slider-item {
+    flex: 0 0 calc(33.333% - 1.33rem);
+    max-width: calc(33.333% - 1.33rem);
+    opacity: 0.7;
+    transform: scale(0.95);
+    transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    padding: 0.5rem;
+  }
+
+  .slider-item.active {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .slider-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 48px;
+    height: 48px;
+    background: var(--aurora-gold);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 10;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    border: none;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  }
+
+  .slider-nav:hover {
+    background: #ffea33;
+    transform: translateY(-50%) scale(1.1);
+    box-shadow: 0 6px 20px rgba(255,230,0,0.4);
+  }
+
+  .slider-nav:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: translateY(-50%) scale(1);
+    background: rgba(255,255,255,0.2);
+  }
+
+  .slider-nav:disabled:hover {
+    background: rgba(255,255,255,0.2) !important;
+    transform: translateY(-50%) scale(1) !important;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2) !important;
+  }
+
+  .slider-nav.prev {
+    left: 0;
+  }
+
+  .slider-nav.next {
+    right: 0;
+  }
+
+  .slider-nav i {
+    color: var(--aurora-dark);
+    font-size: 1.25rem;
+  }
+
+  /* Títulos das Seções */
+  .menu-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: rgb(0, 0, 0);
+    margin-bottom: 2.5rem;
+    text-align: center;
+    position: relative;
+    display: inline-block;
+    padding-bottom: 0.5rem;
+    letter-spacing: 1px;
+  }
+
+  .menu-title::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 3px;
+    background: var(--aurora-gold);
+    border-radius: 3px;
+  }
+
+  /* Responsividade */
+  @media (max-width: 1024px) {
+    .hero-title {
+      font-size: 2.5rem;
+    }
+
+    .hero-subtitle {
+      font-size: 1.1rem;
+    }
+
+    .slider-item {
+      flex: 0 0 calc(50% - 1rem);
+      max-width: calc(50% - 1rem);
+    }
+  }
+
+  @media (max-width: 768px) {
+    .hero-section {
+      padding: 3rem 0 1.5rem;
+    }
+
+    .hero-title {
+      font-size: 2rem;
+    }
+
+    .hero-subtitle {
+      font-size: 1rem;
+      padding: 0 1rem;
+    }
+
+    .menu-nav-wrapper {
+      padding: 0.75rem 0;
+    }
+
+    .menu-nav {
+      padding: 0 1rem;
+    }
+
+    .menu-nav ul {
+      gap: 0.75rem;
+      justify-content: flex-start;
+      padding: 0 0.5rem 0.5rem;
+    }
+
+    .menu-nav a {
+      padding: 0.5rem 1.25rem;
+      font-size: 0.85rem;
+    }
+
+    .slider-container {
+      padding: 0 40px;
+    }
+    
+    .slider-item {
+      flex: 0 0 100%;
+      max-width: 100%;
+    } 
+
+    .food-card-img-container {
+      height: 200px;
+    }
+    
+    .cart-floating {
+      width: 280px;
+      right: 10px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .hero-title {
+      font-size: 1.5rem;
+    }
+    .hero-subtitle {
+      font-size: 0.9rem;
+    }
+  }
+
+  /* Animations */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .menu-section {
+    animation: fadeIn 0.6s ease forwards;
+  }
+
+  .menu-section:nth-child(2) { animation-delay: 0.1s; }
+  .menu-section:nth-child(3) { animation-delay: 0.2s; }
+  .menu-section:nth-child(4) { animation-delay: 0.3s; }
+  .menu-section:nth-child(5) { animation-delay: 0.4s; }
+  .menu-section:nth-child(6) { animation-delay: 0.5s; }
+
+  /* Micro-interactions */
+  .add-to-cart-btn.added {
+    animation: pulse 0.5s ease;
+  }
+
+  @keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+  }
+
+  .cart-item.added {
+    animation: slideIn 0.4s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  /* Loading Skeleton */
+  .skeleton {
+    background: linear-gradient(90deg, rgba(255,255,255,0.05), rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: 8px;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  /* HERO SECTION PREMIUM */
+  .hero-section {
+    background: linear-gradient(120deg, rgba(255,230,0,0.10) 0%, rgba(255,255,255,0.18) 100%);
+    border-bottom: 3px solid var(--aurora-gold);
+    border-radius: 0 0 32px 32px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.10);
+    margin-bottom: 0.5rem;
+    padding-top: 3.5rem;
+    padding-bottom: 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-title {
+    font-size: 2.8rem;
+    font-weight: 900;
+    color: var(--aurora-dark);
+    letter-spacing: 1px;
+    margin-bottom: 0.5rem;
+    text-shadow: 0 2px 8px rgba(255,230,0,0.10);
+    position: relative;
+    z-index: 2;
+  }
+  .hero-title::after {
+    content: '';
+    display: block;
+    width: 80px;
+    height: 4px;
+    background: var(--aurora-gold);
+    border-radius: 2px;
+    margin: 1rem auto 0;
+    opacity: 0.8;
+  }
+  .hero-subtitle {
+    font-size: 1.18rem;
+    color: #222;
+    max-width: 600px;
+    margin: 0 auto;
+    opacity: 0.85;
+    font-weight: 500;
+    line-height: 1.6;
+    z-index: 2;
+    position: relative;
+  }
+  .hero-section::before {
+    content: '';
+    position: absolute;
+    top: -60px; left: -60px;
+    width: 180px; height: 180px;
+    background: radial-gradient(circle, var(--aurora-gold) 0%, transparent 70%);
+    opacity: 0.13;
+    z-index: 1;
+  }
+  .hero-section::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; right: -40px;
+    width: 120px; height: 120px;
+    background: radial-gradient(circle, var(--aurora-gold) 0%, transparent 70%);
+    opacity: 0.10;
+    z-index: 1;
+  }
+
+  /* SUBMENU PREMIUM */
+  .menu-nav-wrapper {
+    position: sticky;
+    top: 0;
+    z-index: 99;
+    background: rgba(255,255,255,0.92);
+    box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+    border-bottom: 2px solid var(--aurora-gold);
+    backdrop-filter: blur(6px);
+    margin-bottom: 1.5rem;
+  }
+  .menu-nav {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0.5rem 0;
+  }
+  .menu-nav ul {
+    display: flex;
+    gap: 1.5rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .menu-link {
+    padding: 0.6rem 1.5rem;
+    border-radius: 32px;
+    font-weight: 700;
+    color: var(--aurora-dark);
+    text-decoration: none;
+    background: transparent;
+    box-shadow: none;
+    border: 2px solid transparent;
+    font-size: 1.08rem;
+    position: relative;
+  }
+  .menu-link.active, .menu-link:hover {
+    background: var(--aurora-gold);
+    color: var(--aurora-dark);
+    box-shadow: 0 2px 12px rgba(255,230,0,0.10);
+    border: 2px solid var(--aurora-gold);
+    text-shadow: 0 1px 6px rgba(255,230,0,0.10);
+  }
+  @media (max-width: 768px) {
+    .hero-title { font-size: 2rem; }
+    .hero-section { padding-top: 2rem; padding-bottom: 1.2rem; }
+    .menu-nav ul { gap: 0.5rem; }
+    .menu-link { font-size: 0.95rem; padding: 0.5rem 1rem; }
+  }
+  @media (max-width: 480px) {
+    .hero-title { font-size: 1.3rem; }
+    .hero-section { border-radius: 0 0 18px 18px; }
+    .menu-link { font-size: 0.85rem; padding: 0.4rem 0.7rem; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- HERO SECTION -->
+<section class="hero-section py-12 text-center" style="background: rgba(255,255,255,0.12); border-radius: 0 0 32px 32px; box-shadow: 0 8px 32px rgba(0,0,0,0.08); margin-bottom: 0.5rem;">
+  <h1 class="hero-title" style="font-size: 2.8rem; font-weight: 800; color: var(--aurora-dark); letter-spacing: 1px; margin-bottom: 0.5rem;">Cardápio Bistrô Aurora</h1>
+  <p class="hero-subtitle" style="font-size: 1.25rem; color: #444; max-width: 600px; margin: 0 auto;">
+    Descubra sabores exclusivos, ingredientes selecionados e experiências gastronômicas únicas.<br>
+  </p>
+</section>
+
+<!-- SUBMENU STICKY -->
+<div class="menu-nav-wrapper" style="position: sticky; top: 0; z-index: 99; background: rgba(255,255,255,0.95); box-shadow: 0 2px 12px rgba(0,0,0,0.04); border-bottom: 1px solid #ffe60022;">
+  <nav class="menu-nav" style="max-width: 900px; margin: 0 auto; padding: 0.5rem 0;">
+    <ul style="display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap; margin: 0; padding: 0; list-style: none;">
+      <li><a href="#carnes" class="menu-link" style="padding: 0.6rem 1.5rem; border-radius: 32px; font-weight: 600; color: var(--aurora-dark); text-decoration: none; transition: background 0.2s, color 0.2s;">Carnes</a></li>
+      <li><a href="#lanches" class="menu-link" style="padding: 0.6rem 1.5rem; border-radius: 32px; font-weight: 600; color: var(--aurora-dark); text-decoration: none; transition: background 0.2s, color 0.2s;">Lanches Gourmet</a></li>
+      <li><a href="#massas" class="menu-link" style="padding: 0.6rem 1.5rem; border-radius: 32px; font-weight: 600; color: var(--aurora-dark); text-decoration: none; transition: background 0.2s, color 0.2s;">Massas</a></li>
+      <li><a href="#sobremesas" class="menu-link" style="padding: 0.6rem 1.5rem; border-radius: 32px; font-weight: 600; color: var(--aurora-dark); text-decoration: none; transition: background 0.2s, color 0.2s;">Sobremesas</a></li>
+      <li><a href="#bebidas" class="menu-link" style="padding: 0.6rem 1.5rem; border-radius: 32px; font-weight: 600; color: var(--aurora-dark); text-decoration: none; transition: background 0.2s, color 0.2s;">Bebidas</a></li>
+    </ul>
+  </nav>
+</div>
+
+<div class="menu-content">
+  <!-- Botão do Carrinho -->
+  <button class="cart-preview" onclick="toggleCart()" id="cart-preview">
+    <i class="fas fa-shopping-cart"></i>
+    <span class="cart-preview-count" id="cart-count">0</span>
+    <span class="cart-preview-total" id="cart-total-preview">R$ 0,00</span>
+  </button>
+
+  <!-- Carrinho Flutuante -->
+  <div class="cart-floating" id="cart">
+    <div class="cart-header">
+      <h3 class="cart-title">
+        <i class="fas fa-shopping-basket"></i>
+        Seu Pedido
+      </h3>
+      <button class="cart-close-btn" onclick="toggleCart()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <div class="cart-items" id="cart-items">
+      <!-- Itens serão adicionados dinamicamente aqui -->
+    </div>
+    
+    <div class="cart-summary">
+      <div class="cart-total">
+        <span class="cart-total-label">Total do Pedido</span>
+        <span class="cart-total-value" id="cart-total">R$ 0,00</span>
+      </div>
+      <button class="checkout-btn" onclick="finalizarPedido()">
+        <span>Finalizar Pedido</span>
+        <i class="fas fa-arrow-right"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Cardápio -->
+  <section class="py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Carnes -->
+      <div id="carnes" class="mb-20 menu-section">
+        <h2 class="menu-title">Carnes</h2>
+        <div class="slider-container">
+          <button class="slider-nav prev" onclick="slideSection('carnes', 'prev')" id="carnes-prev">
+            <i class="fas fa-chevron-left"></i>
+          </button>
+          <button class="slider-nav next" onclick="slideSection('carnes', 'next')" id="carnes-next">
+            <i class="fas fa-chevron-right"></i>
+          </button>
+          <div class="slider-wrapper" id="carnes-slider">
+
+            <!-- Alcatra ao Molho Madeira -->
+            <div class="slider-item active">
+              <div class="food-card">
+                <div class="food-card-img-container">
+                  <img src="{{ url_for('static', filename='images/Food/carne/alcatra.png') }}" alt="Alcatra ao Molho Madeira">
+                  <div class="food-card-badge">Mais pedido</div>
+                </div>
+                <div class="food-card-content">
+                  <div class="food-card-header">
+                    <h3 class="food-card-title">Alcatra ao Molho Madeira</h3>
+                    <span class="price-tag">R$ 89,90</span>
+                  </div>
+                  <p class="food-card-description">
+                    Suculenta alcatra grelhada no ponto desejado, coberta com molho madeira artesanal. 
+                    Acompanha batatas rústicas e legumes salteados na manteiga.
+                  </p>
+                  <div class="food-card-footer">
+                    <div class="food-card-time">
+                      <i class="far fa-clock"></i>
+                      <span>35 min</span>
+                    </div>
+                    <button class="add-to-cart-btn" 
+                            onclick="addToCart({
+                              id: 'alcatra',
+                              name: 'Alcatra ao Molho Madeira',
+                              price: 89.90,
+                              image: '{{ url_for('static', filename='images/Food/carne/alcatra.png') }}'
+                            })">
+                      <i class="fas fa-plus"></i>
+                      <span>Adicionar</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bife Wangus -->
+            <div class="slider-item active">
+              <div class="food-card">
+                <div class="food-card-img-container">
+                  <img src="{{ url_for('static', filename='images/Food/carne/wangus.png') }}" alt="Bife Wangus com Batatas Assadas">
+                  <div class="food-card-badge">Recomendado pelo Chef</div>
+                </div>
+                <div class="food-card-content">
+                  <div class="food-card-header">
+                    <h3 class="food-card-title">Bife Wangus com Batatas Assadas</h3>
+                    <span class="price-tag">R$ 75,60</span>
+                  </div>
+                  <p class="food-card-description">
+                    Suculenta carne Wangus grelhada no ponto desejado, leve toque defumado e acompanha batatas assadas com ervas finas.
+                  </p>
+                  <div class="food-card-footer">
+                    <div class="food-card-time">
+                      <i class="far fa-clock"></i>
+                      <span>35 min</span>
+                    </div>
+                    <button class="add-to-cart-btn" 
+                            onclick="addToCart({
+                              id: 'bife-wangus-batatas',
+                              name: 'Bife Wangus com Batatas Assadas',
+                              price: 75.60,
+                              image: '{{ url_for('static', filename='images/Food/carne/wangus.png') }}'
+                            })">
+                      <i class="fas fa-plus"></i>
+                      <span>Adicionar</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bife Wangus com Arroz Pilaf -->
+            <div class="slider-item">
+              <div class="food-card">
+                <div class="food-card-img-container">
+                  <img src="{{ url_for('static', filename='images/Food/carne/bife.png') }}" alt="Bife Wangus com Arroz Pilaf">
+                </div>
+                <div class="food-card-content">
+                  <div class="food-card-header">
+                    <h3 class="food-card-title">Bife Wangus com Arroz Pilaf</h3>
+                    <span class="price-tag">R$ 112,90</span>
+                  </div>
+                  <p class="food-card-description">
+                    Suculenta carne Wangus grelhada no ponto desejado, coberta com molho madeira artesanal ou molho barbecue. 
+                    Acompanha arroz pilaf e salada (opcional).
+                  </p>
+                  <div class="food-card-footer">
+                    <div class="food-card-time">
+                      <i class="far fa-clock"></i>
+                      <span>35 min</span>
+                    </div>
+                    <button class="add-to-cart-btn" 
+                            onclick="addToCart({
+                              id: 'bife-wangus',
+                              name: 'Bife Wangus com Arroz Pilaf',
+                              price: 112.90,
+                              image: '{{ url_for('static', filename='images/Food/carne/bife.png') }}'
+                            })">
+                      <i class="fas fa-plus"></i>
+                      <span>Adicionar</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Costela ao molho barbecue -->
+            <div class="slider-item">
+              <div class="food-card">
+                <div class="food-card-img-container">
+                  <img src="{{ url_for('static', filename='images/Food/carne/Costela.png') }}" alt="Costela ao molho barbecue">
+                  <div class="food-card-badge">Novidade</div>
+                </div>
+                <div class="food-card-content">
+                  <div class="food-card-header">
+                    <h3 class="food-card-title">Costela ao molho barbecue</h3>
+                    <span class="price-tag">R$ 98,50</span>
+                  </div>
+                  <p class="food-card-description">
+                    Costela premium grelhada e assada no ponto perfeito, servida com molho barbecue ou taré. E batatas cozidas com ervas finas. 
+                    Acompanha uma pequena porção de mac-chessse com bacon e um vinho rosé.
+                  </p>
+                  <div class="food-card-footer">
+                    <div class="food-card-time">
+                      <i class="far fa-clock"></i>
+                      <span>40 min</span>
+                    </div>
+                    <button class="add-to-cart-btn" 
+                            onclick="addToCart({
+                              id: 'costela',
+                              name: 'Costela ao molho barbecue ou taré',
+                              price: 98.50,
+                              image: '{{ url_for('static', filename='images/Food/carne/costela.png') }}'
+                            })">
+                      <i class="fas fa-plus"></i>
+                      <span>Adicionar</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lanches -->
+      <div id="lanches" class="mb-20 menu-section">
+        <h2 class="menu-title">Lanches Gourmet</h2>
+        <div class="slider-container">
+          <button class="slider-nav prev" onclick="slideSection('lanches', 'prev')" id="lanches-prev">
+            <i class="fas fa-chevron-left"></i>
+          </button>
+          <button class="slider-nav next" onclick="slideSection('lanches', 'next')" id="lanches-next">
+            <i class="fas fa-chevron-right"></i>
+          </button>
+          <div class="slider-wrapper" id="lanches-slider">
+            <!-- Hambúrguer de Costela -->
+            <div class="slider-item active">
+              <div class="food-card">
+                <div class="food-card-img-container">
+                  <img src="{{ url_for('static', filename='images/Food/lanche/hamburguerpng.png') }}" alt="Hambúrguer de Costela">
+                  <div class="food-card-badge">Mais pedido</div>
+                </div>
+                <div class="food-card-content">
+                  <div class="food-card-header">
+                    <h3 class="food-card-title">Hambúrguer de Costela</h3>
+                    <span class="price-tag">R$ 45,90</span>
+                  </div>
+                  <p class="food-card-description">
+                    Blend especial de carne bovina, queijo cheddar derretido, bacon crocante, cebola caramelizada e nosso molho especial da casa. 
+                    Servido com batatas fritas.
+                  </p>
+                  <div class="food-card-footer">
+                    <div class="food-card-time">
+                      <i class="far fa-clock"></i>
+                      <span>20 min</span>
+                    </div>
+                    <button class="add-to-cart-btn" 
+                            onclick="addToCart({
+                              id: 'hamburguer-costela',
+                              name: 'Hambúrguer de Costela',
+                              price: 45.90,
+                              image: '{{ url_for('static', filename='images/Food/lanche/hamburguerpng.png') }}'
+                            })">
+                      <i class="fas fa-plus"></i>
+                      <span>Adicionar</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Hambúrguer Carne com Queijo -->
+            <div class="slider-item">
+              <div class="food-card">
+                <div class="food-card-img-container">
+                  <img src="{{ url_for('static', filename='images/Food/lanche/queijocarne.png') }}" alt="Hambúrguer Carne com Queijo">
+                </div>
+                <div class="food-card-content">
+                  <div class="food-card-header">
+                    <h3 class="food-card-title">Hambúrguer Carne com Queijo</h3>
+                    <span class="price-tag">R$ 45,90</span>
+                  </div>
+                  <p class="food-card-description">
+                    Blend especial de carne bovina, queijo provolone e queijo cheddar derretido e nosso molho especial da casa. 
+                    Servido com batatas fritas crinkles.
+                  </p>
+                  <div class="food-card-footer">
+                    <div class="food-card-time">
+                      <i class="far fa-clock"></i>
+                      <span>20 min</span>
+                    </div>
+                    <button class="add-to-cart-btn" 
+                            onclick="addToCart({
+                              id: 'hamburguer-queijo',
+                              name: 'Hambúrguer Carne com Queijo',
+                              price: 45.90,
+                              image: '{{ url_for('static', filename='images/Food/lanche/queijocarne.png') }}'
+                            })">
+                      <i class="fas fa-plus"></i>
+                      <span>Adicionar</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Veggie Burger -->
+            <div class="slider-item">
+              <div class="food-card">
+                <div class="food-card-img-container">
+                  <img src="{{ url_for('static', filename='images/Food/lanche/Vegetariano.png') }}" alt="Veggie Burger">
+                  <div class="food-card-badge">Vegetariano</div>
+                </div>
+                <div class="food-card-content">
+                  <div class="food-card-header">
+                    <h3 class="food-card-title">Veggie Burger</h3>
+                    <span class="price-tag">R$ 39,90</span>
+                  </div>
+                  <p class="food-card-description">
+                    Hambúrguer de grão-de-bico, quinoa e legumes grelhados, queijo vegano, abacate, rúcula e molho de iogurte. 
+                    Servido com batata-doce assada.
+                  </p>
+                  <div class="food-card-footer">
+                    <div class="food-card-time">
+                      <i class="far fa-clock"></i>
+                      <span>15 min</span>
+                    </div>
+                    <button class="add-to-cart-btn" 
+                            onclick="addToCart({
+                              id: 'veggie-burger',
+                              name: 'Veggie Burger',
+                              price: 39.90,
+                              image: '{{ url_for('static', filename='images/Food/lanche/Vegetariano.png') }}'
+                            })">
+                      <i class="fas fa-plus"></i>
+                      <span>Adicionar</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Cheddar Burger -->
+            <div class="slider-item">
+              <div class="food-card">
+                <div class="food-card-img-container">
+                  <img src="{{ url_for('static', filename='images/Food/lanche/cheddar.png') }}" alt="Veggie Burger">
+                  <div class="food-card-badge">Novidade</div>
+                </div>
+                <div class="food-card-content">
+                  <div class="food-card-header">
+                    <h3 class="food-card-title">Hambúrguer Cheddar e Bacon</h3>
+                    <span class="price-tag">R$ 68,90</span>
+                  </div>
+                  <p class="food-card-description">
+                    Hambúrguer de carne bovina, cheddar derretido, bacon em fatias crocantes e nosso molho especial da casa. 
+                    Servido com batatas fritas crinkles.
+                  </p>
+                  <div class="food-card-footer">
+                    <div class="food-card-time">
+                      <i class="far fa-clock"></i>
+                      <span>15 min</span>
+                    </div>
+                    <button class="add-to-cart-btn" 
+                            onclick="addToCart({
+                              id: 'hamburguer-cheddar-bacon',
+                              name: 'Hambúrguer Cheddar e Bacon',
+                              price: 68.90,
+                              image: '{{ url_for('static', filename='images/Food/lanche/cheddar.png') }}'
+                            })">
+                      <i class="fas fa-plus"></i>
+                      <span>Adicionar</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Massas -->
+      <div id="massas" class="mb-20 menu-section">
+        <h2 class="menu-title">Massas</h2>
+        <div class="slider-container">
+          <button class="slider-nav prev" onclick="slideSection('massas', 'prev')" id="massas-prev">
+            <i class="fas fa-chevron-left"></i>
+          </button>
+          <button class="slider-nav next" onclick="slideSection('massas', 'next')" id="massas-next">
+            <i class="fas fa-chevron-right"></i>
+          </button>
+          <div class="slider-wrapper" id="massas-slider">
+            <!-- Fettuccine ao Molho Branco -->
+            <div class="slider-item active">
+              <div class="food-card">
+                <div class="food-card-img-container">
+                  <img src="{{ url_for('static', filename='images/Food/massa/Macarrao.png') }}" alt="Fettuccine ao Molho Branco">
+                </div>
+                <div class="food-card-content">
+                  <div class="food-card-header">
+                    <h3 class="food-card-title">Fettuccine ao Molho Branco</h3>
+                    <span class="price-tag">R$ 68,90</span>
+                  </div>
+                  <p class="food-card-description">
+                    Massa artesanal fettuccine servida com delicado molho bechamel, acompanhada de uma taça de vinho tinto selecionado. 
+                    Finalizado com parmesão gratinado e ervas frescas.
+                  </p>
+                  <div class="food-card-footer">
+                    <div class="food-card-time">
+                      <i class="far fa-clock"></i>
+                      <span>25 min</span>
+                    </div>
+                    <button class="add-to-cart-btn" 
+                            onclick="addToCart({
+                              id: 'fettuccine',
+                              name: 'Fettuccine ao Molho Branco',
+                              price: 68.90,
+                              image: '{{ url_for('static', filename='images/Food/massa/Macarrao.png') }}'
+                            })">
+                      <i class="fas fa-plus"></i>
+                      <span>Adicionar</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Macarrão bolonhesa -->
+            <div class="slider-item">
+              <div class="food-card">
+                <div class="food-card-img-container">
+                  <img src="{{ url_for('static', filename='images/Food/massa/massa.png') }}" alt="Macarrão bolonhesa">
+                </div>
+                <div class="food-card-content">
+                  <div class="food-card-header">
+                    <h3 class="food-card-title">Macarrão bolonhesa</h3>
+                    <span class="price-tag">R$ 68,90</span>
+                  </div>
+                  <p class="food-card-description">
+                    Massa artesanal servida com delicado molho bolonhesa, acompanhada de uma taça de vinho rosé selecionado. 
+                    Finalizado com ervas frescas e parmesão gratinado(opcional).
+                  </p>
+                  <div class="food-card-footer">
+                    <div class="food-card-time">
+                      <i class="far fa-clock"></i>
+                      <span>25 min</span>
+                    </div>
+                    <button class="add-to-cart-btn" 
+                            onclick="addToCart({
+                              id: 'macarrao-bolonhesa',
+                              name: 'Macarrão bolonhesa',
+                              price: 68.90,
+                              image: '{{ url_for('static', filename='images/Food/massa/massa.png') }}'
+                            })">
+                      <i class="fas fa-plus"></i>
+                      <span>Adicionar</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Risoto de Funghi -->
+            <div class="slider-item">
+              <div class="food-card">
+                <div class="food-card-img-container">
+                  <img src="{{ url_for('static', filename='images/Food/massa/risoto.png') }}" alt="Risoto de Funghi">
+                  <div class="food-card-badge">Chef's Special</div>
+                </div>
+                <div class="food-card-content">
+                  <div class="food-card-header">
+                    <h3 class="food-card-title">Risoto de Funghi</h3>
+                    <span class="price-tag">R$ 72,50</span>
+                  </div>
+                  <p class="food-card-description">
+                    Risoto cremoso preparado com funghi fresco, vinho branco e queijo parmesão. 
+                    Finalizado com trufa negra ralada na hora e folhas de sálvia crocante.
+                  </p>
+                  <div class="food-card-footer">
+                    <div class="food-card-time">
+                      <i class="far fa-clock"></i>
+                      <span>30 min</span>
+                    </div>
+                    <button class="add-to-cart-btn" 
+                            onclick="addToCart({
+                              id: 'risoto-funghi',
+                              name: 'Risoto de Funghi',
+                              price: 72.50,
+                              image: '{{ url_for('static', filename='images/Food/massa/risoto.png') }}'
+                            })">
+                      <i class="fas fa-plus"></i>
+                      <span>Adicionar</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Sobremesas -->
+      <div id="sobremesas" class="mb-20 menu-section">
+        <h2 class="menu-title">Sobremesas</h2>
+        <div class="slider-container">
+          <button class="slider-nav prev" onclick="slideSection('sobremesas', 'prev')" id="sobremesas-prev">
+            <i class="fas fa-chevron-left"></i>
+          </button>
+          <button class="slider-nav next" onclick="slideSection('sobremesas', 'next')" id="sobremesas-next">
+            <i class="fas fa-chevron-right"></i>
+          </button>
+          <div class="slider-wrapper" id="sobremesas-slider">
+            <!-- Brownie -->
+            <div class="slider-item">
+              <div class="food-card">
+                <div class="food-card-img-container">
+                  <img src="{{ url_for('static', filename='images/Food/sobremesas/brownie.png') }}" alt="Brownie">
+                </div>
+                <div class="food-card-content">
+                  <div class="food-card-header">
+                    <h3 class="food-card-title">Brownie</h3>
+                    <span class="price-tag">R$ 18,00</span>
+                  </div>
+                  <p class="food-card-description">Brownie com sorvete de baunilha.</p>
+                  <div class="food-card-footer">
+                    <div class="food-card-time">
+                      <i class="far fa-clock"></i>
+                      <span>10 min</span>
+                    </div>
+                    <button class="add-to-cart-btn" 
+                            onclick="addToCart({
+                              id: 'brownie',
+                              name: 'Brownie',
+                              price: 18.00,
+                              image: '{{ url_for('static', filename='images/Food/sobremesas/brownie.png') }}'
+                            })">
+                      <i class="fas fa-plus"></i>
+                      <span>Adicionar</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Pudim -->
+            <div class="slider-item">
+              <div class="food-card">
+                <div class="food-card-img-container">
+                  <img src="{{ url_for('static', filename='images/Food/sobremesas/pudim.png') }}" alt="Pudim">
+                </div>
+                <div class="food-card-content">
+                  <div class="food-card-header">
+                    <h3 class="food-card-title">Pudim</h3>
+                    <span class="price-tag">R$ 16,00</span>
+                  </div>
+                  <p class="food-card-description">Pudim de leite condensado com calda de caramelo.</p>
+                  <div class="food-card-footer">
+                    <div class="food-card-time">
+                      <i class="far fa-clock"></i>
+                      <span>10 min</span>
+                    </div>
+                    <button class="add-to-cart-btn" 
+                            onclick="addToCart({
+                              id: 'pudim',
+                              name: 'Pudim',
+                              price: 16.00,
+                              image: '{{ url_for('static', filename='images/Food/sobremesas/pudim.png') }}'
+                            })">
+                      <i class="fas fa-plus"></i>
+                      <span>Adicionar</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Sorvete -->
+            <div class="slider-item">
+              <div class="food-card">
+                <div class="food-card-img-container">
+                  <img src="{{ url_for('static', filename='images/Food/sobremesas/sorverte.png') }}" alt="Sorvete">
+                </div>
+                <div class="food-card-content">
+                  <div class="food-card-header">
+                    <h3 class="food-card-title">Sorvete</h3>
+                    <span class="price-tag">R$ 14,00</span>
+                  </div>
+                  <p class="food-card-description">Sobremesa deliciosa, podendo escolher entre o sorvete de chocolate ou baunilha.</p>
+                  <div class="food-card-footer">
+                    <div class="food-card-time">
+                      <i class="far fa-clock"></i>
+                      <span>10 min</span>
+                    </div>
+                    <button class="add-to-cart-btn" 
+                            onclick="addToCart({
+                              id: 'sorvete',
+                              name: 'Sorvete',
+                              price: 14.00,
+                              image: '{{ url_for('static', filename='images/Food/sobremesas/sorverte.png') }}'
+                            })">
+                      <i class="fas fa-plus"></i>
+                      <span>Adicionar</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bebidas -->
+      <div id="bebidas" class="mb-20 menu-section">
+        <h2 class="menu-title">Bebidas</h2>
+        <div class="slider-container">
+          <button class="slider-nav prev" onclick="slideSection('bebidas', 'prev')" id="bebidas-prev">
+            <i class="fas fa-chevron-left"></i>
+          </button>
+          <button class="slider-nav next" onclick="slideSection('bebidas', 'next')" id="bebidas-next">
+            <i class="fas fa-chevron-right"></i>
+          </button>
+          <div class="slider-wrapper" id="bebidas-slider">
+            <!-- Água -->
+            <div class="slider-item">
+              <div class="food-card">
+                <div class="food-card-img-container">
+                  <img src="{{ url_for('static', filename='images/Food/bebidas/agua.png') }}" alt="Água">
+                </div>
+                <div class="food-card-content">
+                  <div class="food-card-header">
+                    <h3 class="food-card-title">Água</h3>
+                    <span class="price-tag">R$ 6,00</span>
+                  </div>
+                  <p class="food-card-description">Água mineral gelada. Podendo ser com ou sem gás.</p>
+                  <div class="food-card-footer">
+                    <div class="food-card-time">
+                      <i class="far fa-clock"></i>
+                      <span>1 min</span>
+                    </div>
+                    <button class="add-to-cart-btn" 
+                            onclick="addToCart({
+                              id: 'agua',
+                              name: 'Água',
+                              price: 6.00,
+                              image: '{{ url_for('static', filename='images/Food/bebidas/agua.png') }}'
+                            })">
+                      <i class="fas fa-plus"></i>
+                      <span>Adicionar</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Pepsi -->
+            <div class="slider-item">
+              <div class="food-card">
+                <div class="food-card-img-container">
+                  <img src="{{ url_for('static', filename='images/Food/bebidas/pepsi.png') }}" alt="Pepsi">
+                </div>
+                <div class="food-card-content">
+                  <div class="food-card-header">
+                    <h3 class="food-card-title">Pepsi</h3>
+                    <span class="price-tag">R$ 8,00</span>
+                  </div>
+                  <p class="food-card-description">Pepsi 350ml</p>
+                  <div class="food-card-footer">
+                    <div class="food-card-time">
+                      <i class="far fa-clock"></i>
+                      <span>1 min</span>
+                    </div>
+                    <button class="add-to-cart-btn" 
+                            onclick="addToCart({
+                              id: 'pepsi',
+                              name: 'Pepsi',
+                              price: 8.00,
+                              image: '{{ url_for('static', filename='images/Food/bebidas/pepsi.png') }}'
+                            })">
+                      <i class="fas fa-plus"></i>
+                      <span>Adicionar</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Pepsi Zero -->
+            <div class="slider-item">
+              <div class="food-card">
+                <div class="food-card-img-container">
+                  <img src="{{ url_for('static', filename='images/Food/bebidas/pepsizero.png') }}" alt="Pepsi Zero">
+                </div>
+                <div class="food-card-content">
+                  <div class="food-card-header">
+                    <h3 class="food-card-title">Pepsi Zero</h3>
+                    <span class="price-tag">R$ 8,00</span>
+                  </div>
+                  <p class="food-card-description">Pepsi Zero 350ml</p>
+                  <div class="food-card-footer">
+                    <div class="food-card-time">
+                      <i class="far fa-clock"></i>
+                      <span>1 min</span>
+                    </div>
+                    <button class="add-to-cart-btn" 
+                            onclick="addToCart({
+                              id: 'pepsizero',
+                              name: 'Pepsi Zero',
+                              price: 8.00,
+                              image: '{{ url_for('static', filename='images/Food/bebidas/pepsizero.png') }}'
+                            })">
+                      <i class="fas fa-plus"></i>
+                      <span>Adicionar</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Coca -->
+            <div class="slider-item">
+              <div class="food-card">
+                <div class="food-card-img-container">
+                  <img src="{{ url_for('static', filename='images/Food/bebidas/coca.png') }}" alt="Coca-Cola">
+                </div>
+                <div class="food-card-content">
+                  <div class="food-card-header">
+                    <h3 class="food-card-title">Coca-Cola</h3>
+                    <span class="price-tag">R$ 8,00</span>
+                  </div>
+                  <p class="food-card-description">Coca-Cola 350ml</p>
+                  <div class="food-card-footer">
+                    <div class="food-card-time">
+                      <i class="far fa-clock"></i>
+                      <span>1 min</span>
+                    </div>
+                    <button class="add-to-cart-btn" 
+                            onclick="addToCart({
+                              id: 'coca',
+                              name: 'Coca-Cola',
+                              price: 8.00,
+                              image: '{{ url_for('static', filename='images/Food/bebidas/coca.png') }}'
+                            })">
+                      <i class="fas fa-plus"></i>
+                      <span>Adicionar</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Coca Zero -->
+            <div class="slider-item">
+              <div class="food-card">
+                <div class="food-card-img-container">
+                  <img src="{{ url_for('static', filename='images/Food/bebidas/cocazero.png') }}" alt="Coca-Cola Zero">
+                </div>
+                <div class="food-card-content">
+                  <div class="food-card-header">
+                    <h3 class="food-card-title">Coca-Cola Zero</h3>
+                    <span class="price-tag">R$ 8,00</span>
+                  </div>
+                  <p class="food-card-description">Coca-Cola Zero 350ml</p>
+                  <div class="food-card-footer">
+                    <div class="food-card-time">
+                      <i class="far fa-clock"></i>
+                      <span>1 min</span>
+                    </div>
+                    <button class="add-to-cart-btn" 
+                            onclick="addToCart({
+                              id: 'cocazero',
+                              name: 'Coca-Cola Zero',
+                              price: 8.00,
+                              image: '{{ url_for('static', filename='images/Food/bebidas/cocazero.png') }}'
+                            })">
+                      <i class="fas fa-plus"></i>
+                      <span>Adicionar</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Abacaxi -->
+            <div class="slider-item">
+              <div class="food-card">
+                <div class="food-card-img-container">
+                  <img src="{{ url_for('static', filename='images/Food/bebidas/abacaxi .png') }}" alt="Suco de Abacaxi">
+                </div>
+                <div class="food-card-content">
+                  <div class="food-card-header">
+                    <h3 class="food-card-title">Suco de Abacaxi</h3>
+                    <span class="price-tag">R$ 10,00</span>
+                  </div>
+                  <p class="food-card-description">Suco de Abacaxi e Hortelã 550ml</p>
+                  <div class="food-card-footer">
+                    <div class="food-card-time">
+                      <i class="far fa-clock"></i>
+                      <span>2 min</span>
+                    </div>
+                    <button class="add-to-cart-btn" 
+                            onclick="addToCart({
+                              id: 'abacaxi',
+                              name: 'Suco de Abacaxi',
+                              price: 10.00,
+                              image: '{{ url_for('static', filename='images/Food/bebidas/abacaxi .png') }}'
+                            })">
+                      <i class="fas fa-plus"></i>
+                      <span>Adicionar</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Suco de Acerola -->
+            <div class="slider-item">
+              <div class="food-card">
+                <div class="food-card-img-container">
+                  <img src="{{ url_for('static', filename='images/Food/bebidas/sucoacerola.png') }}" alt="Suco de Acerola">
+                </div>
+                <div class="food-card-content">
+                  <div class="food-card-header">
+                    <h3 class="food-card-title">Suco de Acerola</h3>
+                    <span class="price-tag">R$ 10,00</span>
+                  </div>
+                  <p class="food-card-description">Suco de Acerola 550ml</p>
+                  <div class="food-card-footer">
+                    <div class="food-card-time">
+                      <i class="far fa-clock"></i>
+                      <span>2 min</span>
+                    </div>
+                    <button class="add-to-cart-btn" 
+                            onclick="addToCart({
+                              id: 'sucoacerola',
+                              name: 'Suco de Acerola',
+                              price: 10.00,
+                              image: '{{ url_for('static', filename='images/Food/bebidas/sucoacerola.png') }}'
+                            })">
+                      <i class="fas fa-plus"></i>
+                      <span>Adicionar</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Limonada -->
+            <div class="slider-item">
+              <div class="food-card">
+                <div class="food-card-img-container">
+                  <img src="{{ url_for('static', filename='images/Food/bebidas/limonada.png') }}" alt="Limonada">
+                </div>
+                <div class="food-card-content">
+                  <div class="food-card-header">
+                    <h3 class="food-card-title">Limonada Suíça</h3>
+                    <span class="price-tag">R$ 10,00</span>
+                  </div>
+                  <p class="food-card-description">Limonada Suíça 550ml</p>
+                  <div class="food-card-footer">
+                    <div class="food-card-time">
+                      <i class="far fa-clock"></i>
+                      <span>2 min</span>
+                    </div>
+                    <button class="add-to-cart-btn" 
+                            onclick="addToCart({
+                              id: 'limonada',
+                              name: 'Limonada',
+                              price: 10.00,
+                              image: '{{ url_for('static', filename='images/Food/bebidas/limonada.png') }}'
+                            })">
+                      <i class="fas fa-plus"></i>
+                      <span>Adicionar</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Pink Lemonade -->
+            <div class="slider-item">
+              <div class="food-card">
+                <div class="food-card-img-container">
+                  <img src="{{ url_for('static', filename='images/Food/bebidas/pink.png') }}" alt="Pink Lemonade">
+                </div>
+                <div class="food-card-content">
+                  <div class="food-card-header">
+                    <h3 class="food-card-title">Pink Lemonade</h3>
+                    <span class="price-tag">R$ 12,00</span>
+                  </div>
+                  <p class="food-card-description">Pink Lemonade 550ml</p>
+                  <div class="food-card-footer">
+                    <div class="food-card-time">
+                      <i class="far fa-clock"></i>
+                      <span>2 min</span>
+                    </div>
+                    <button class="add-to-cart-btn" 
+                            onclick="addToCart({
+                              id: 'pink',
+                              name: 'Pink Lemonade',
+                              price: 12.00,
+                              image: '{{ url_for('static', filename='images/Food/bebidas/pink.png') }}'
+                            })">
+                      <i class="fas fa-plus"></i>
+                      <span>Adicionar</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Inicialização do carrinho
+  let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+  let cartVisible = false;
+  let isDragging = false;
+  let offsetX, offsetY;
+  const cartElement = document.getElementById('cart');
+
+  // Tornar o carrinho arrastável
+  function makeDraggable(element) {
+    const header = element.querySelector('.cart-header');
+    
+    header.addEventListener('mousedown', startDrag);
+    header.addEventListener('touchstart', startDrag);
+    
+    function startDrag(e) {
+      if (e.target.classList.contains('cart-close-btn') || 
+          e.target.classList.contains('fa-times')) {
+        return;
+      }
+      
+      isDragging = true;
+      
+      // Calcular a posição do mouse/touch relativa ao elemento
+      const rect = element.getBoundingClientRect();
+      if (e.type === 'mousedown') {
+        offsetX = e.clientX - rect.left;
+        offsetY = e.clientY - rect.top;
+      } else {
+        offsetX = e.touches[0].clientX - rect.left;
+        offsetY = e.touches[0].clientY - rect.top;
+      }
+      
+      // Mudar o cursor para 'grabbing'
+      element.style.cursor = 'grabbing';
+      
+      // Adicionar event listeners para movimento e fim do arrasto
+      document.addEventListener('mousemove', dragElement);
+      document.addEventListener('touchmove', dragElement);
+      document.addEventListener('mouseup', stopDrag);
+      document.addEventListener('touchend', stopDrag);
+      
+      e.preventDefault();
+    }
+    
+    function dragElement(e) {
+      if (!isDragging) return;
+      
+      let x, y;
+      
+      if (e.type === 'mousemove') {
+        x = e.clientX - offsetX;
+        y = e.clientY - offsetY;
+      } else {
+        x = e.touches[0].clientX - offsetX;
+        y = e.touches[0].clientY - offsetY;
+      }
+      
+      // Limitar a posição dentro da janela
+      const maxX = window.innerWidth - element.offsetWidth;
+      const maxY = window.innerHeight - element.offsetHeight;
+      
+      x = Math.max(0, Math.min(x, maxX));
+      y = Math.max(0, Math.min(y, maxY));
+      
+      // Aplicar a nova posição
+      element.style.left = x + 'px';
+      element.style.top = y + 'px';
+      element.style.right = 'auto';
+      element.style.transform = 'none';
+    }
+    
+    function stopDrag() {
+      isDragging = false;
+      element.style.cursor = 'grab';
+      
+      // Remover event listeners
+      document.removeEventListener('mousemove', dragElement);
+      document.removeEventListener('touchmove', dragElement);
+      document.removeEventListener('mouseup', stopDrag);
+      document.removeEventListener('touchend', stopDrag);
+    }
+  }
+
+  // Atualiza o carrinho ao carregar a página
+  document.addEventListener('DOMContentLoaded', function() {
+    makeDraggable(cartElement);
+    updateCartDisplay();
+    initializeAllSliders();
+    setupMenuNavigation();
+    setupSwipeGestures();
+  });
+
+  function toggleCart() {
+    cartElement.classList.toggle('visible');
+    cartVisible = !cartVisible;
+    
+    // Fechar automaticamente após 30 segundos se aberto
+    if (cartVisible) {
+      setTimeout(() => {
+        if (cartVisible) {
+          toggleCart();
+        }
+      }, 30000);
+    }
+  }
+
+  function formatPrice(price) {
+    return price.toLocaleString('pt-BR', { 
+      style: 'currency', 
+      currency: 'BRL',
+      minimumFractionDigits: 2
+    });
+  }
+
+  function updateCartCount() {
+    const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+    document.getElementById('cart-count').textContent = count;
+    
+    // Animação quando o carrinho é atualizado
+    if (count > 0) {
+      const cartPreview = document.getElementById('cart-preview');
+      cartPreview.classList.add('animate__animated', 'animate__pulse');
+      setTimeout(() => {
+        cartPreview.classList.remove('animate__animated', 'animate__pulse');
+      }, 500);
+    }
+  }
+
+  function updateCartTotal() {
+    const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    const formattedTotal = formatPrice(total);
+    document.getElementById('cart-total').textContent = formattedTotal;
+    document.getElementById('cart-total-preview').textContent = formattedTotal;
+  }
+
+  function updateCartDisplay() {
+    const cartItems = document.getElementById('cart-items');
+    cartItems.innerHTML = '';
+
+    if (cart.length === 0) {
+      cartItems.innerHTML = `
+        <div class="text-center py-8 text-gray-400" style="padding: 1rem;">
+          <i class="fas fa-shopping-basket text-3xl mb-2 opacity-50"></i>
+          <p class="text-sm font-medium mb-1">Seu carrinho está vazio</p>
+          <p class="text-xs">Adicione itens do cardápio</p>
+        </div>
+      `;
+    } else {
+      cart.forEach((item, index) => {
+        const itemElement = document.createElement('div');
+        itemElement.className = 'cart-item added';
+        itemElement.innerHTML = `
+          <div style="display: flex; align-items: center;">
+            <div class="cart-item-img">
+              <img src="${item.image}" alt="${item.name}" style="width: 100%; height: 100%; object-fit: cover;">
+            </div>
+            <div style="flex-grow: 1;">
+              <div style="display: flex; justify-content: space-between;">
+                <h4 class="cart-item-name">${item.name}</h4>
+                <button class="remove-item-btn" onclick="removeItem(${index})">
+                  <i class="fas fa-trash-alt"></i>
+                </button>
+              </div>
+              <p class="cart-item-price">${formatPrice(item.price)}</p>
+              <div class="quantity-control">
+                <button class="quantity-btn" onclick="updateQuantity(${index}, -1)">-</button>
+                <span class="quantity-display">${item.quantity}</span>
+                <button class="quantity-btn" onclick="updateQuantity(${index}, 1)">+</button>
+              </div>
+            </div>
+          </div>
+        `;
+        cartItems.appendChild(itemElement);
+      });
+    }
+
+    updateCartTotal();
+    updateCartCount();
+    localStorage.setItem('cart', JSON.stringify(cart));
+  }
+
+  function addToCart(item) {
+    const existingItem = cart.find(i => i.id === item.id);
+    if (existingItem) {
+      existingItem.quantity += 1;
+    } else {
+      cart.push({
+        id: item.id,
+        name: item.name,
+        price: item.price,
+        image: item.image,
+        quantity: 1,
+        observation: ''
+      });
+    }
+    
+    updateCartDisplay();
+    
+    // Feedback visual
+    const button = event.currentTarget;
+    button.classList.add('added');
+    setTimeout(() => {
+      button.classList.remove('added');
+    }, 500);
+
+    // Mostrar o carrinho ao adicionar um item
+    if (!cartVisible) {
+      toggleCart();
+    }
+  }
+
+  function updateQuantity(index, change) {
+    cart[index].quantity += change;
+    if (cart[index].quantity <= 0) {
+      cart.splice(index, 1);
+    }
+    updateCartDisplay();
+  }
+
+  function removeItem(index) {
+    cart.splice(index, 1);
+    updateCartDisplay();
+    
+    // Fechar carrinho se estiver vazio
+    if (cart.length === 0 && cartVisible) {
+      toggleCart();
+    }
+  }
+
+  function finalizarPedido() {
+    if (cart.length === 0) {
+      showToast('Adicione itens ao carrinho antes de finalizar o pedido', 'error');
+      return;
+    }
+    localStorage.setItem('cart', JSON.stringify(cart));
+    window.location.href = '/pedido';
+  }
+
+  function showToast(message, type = 'success') {
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${type}`;
+    toast.textContent = message;
+    document.body.appendChild(toast);
+    
+    setTimeout(() => {
+      toast.classList.add('show');
+    }, 10);
+    
+    setTimeout(() => {
+      toast.classList.remove('show');
+      setTimeout(() => {
+        document.body.removeChild(toast);
+      }, 300);
+    }, 3000);
+  }
+
+  /* Slider Functions */
+  const sliders = {};
+
+  function initializeAllSliders() {
+    ['carnes', 'lanches', 'massas', 'sobremesas', 'bebidas'].forEach(sectionId => {
+      initializeSlider(sectionId);
+    });
+  }
+
+  function initializeSlider(sectionId) {
+    const slider = document.getElementById(`${sectionId}-slider`);
+    if (!slider) return;
+
+    sliders[sectionId] = {
+      wrapper: slider,
+      items: Array.from(slider.getElementsByClassName('slider-item')),
+      currentIndex: 0
+    };
+
+    updateSliderPosition(sectionId);
+    updateSliderButtons(sectionId);
+  }
+
+  function updateSliderPosition(sectionId) {
+    const slider = sliders[sectionId];
+    if (!slider) return;
+
+    // Remove active class from all items
+    slider.items.forEach(item => item.classList.remove('active'));
+
+    // Add active class to current and next items
+    slider.items[slider.currentIndex]?.classList.add('active');
+    slider.items[slider.currentIndex + 1]?.classList.add('active');
+    slider.items[slider.currentIndex + 2]?.classList.add('active');
+
+    // Calculate and apply transformation
+    const itemWidth = slider.items[0]?.offsetWidth || 300;
+    const gap = 32; // 2rem in pixels
+    const offset = -(slider.currentIndex * (itemWidth + gap));
+    slider.wrapper.style.transform = `translateX(${offset}px)`;
+  }
+
+  function updateSliderButtons(sectionId) {
+    const slider = sliders[sectionId];
+    if (!slider) return;
+
+    const maxIndex = Math.max(0, slider.items.length - 3);
+    const prevBtn = document.getElementById(`${sectionId}-prev`);
+    const nextBtn = document.getElementById(`${sectionId}-next`);
+    
+    if (prevBtn) {
+      prevBtn.disabled = slider.currentIndex === 0;
+      prevBtn.style.opacity = slider.currentIndex === 0 ? '0.5' : '1';
+    }
+    
+    if (nextBtn) {
+      nextBtn.disabled = slider.currentIndex >= maxIndex;
+      nextBtn.style.opacity = slider.currentIndex >= maxIndex ? '0.5' : '1';
+    }
+  }
+
+  window.slideSection = function(sectionId, direction) {
+    const slider = sliders[sectionId];
+    if (!slider) return;
+
+    const maxIndex = Math.max(0, slider.items.length - 3);
+
+    if (direction === 'next' && slider.currentIndex < maxIndex) {
+      slider.currentIndex += 1;
+    } else if (direction === 'prev' && slider.currentIndex > 0) {
+      slider.currentIndex -= 1;
+    }
+
+    updateSliderPosition(sectionId);
+    updateSliderButtons(sectionId);
+  }
+
+  /* Menu Navigation */
+  function setupMenuNavigation() {
+    const sections = document.querySelectorAll('.menu-section');
+    const menuLinks = document.querySelectorAll('.menu-link');
+    
+    // Observer para destacar item do menu atual
+    const observerOptions = {
+      threshold: 0.1,
+      rootMargin: '-20px 0px 0px 0px'
+    };
+    
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const id = entry.target.id;
+          menuLinks.forEach(link => {
+            const linkHref = link.getAttribute('href').substring(1);
+            link.classList.toggle('active', linkHref === id);
+          });
+        }
+      });
+    }, observerOptions);
+    
+    sections.forEach(section => observer.observe(section));
+
+    // Scroll suave ao clicar nos links
+    menuLinks.forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const targetId = link.getAttribute('href').substring(1);
+        const targetSection = document.getElementById(targetId);
+        
+        if (targetSection) {
+          const offset = 20;
+          
+          window.scrollTo({
+            top: targetSection.offsetTop - offset,
+            behavior: 'smooth'
+          });
+        }
+      });
+    });
+  }
+
+  /* Swipe Gestures for Mobile */
+  function setupSwipeGestures() {
+    let touchStartX = 0;
+    let touchEndX = 0;
+
+    document.addEventListener('touchstart', e => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    document.addEventListener('touchend', e => {
+      touchEndX = e.changedTouches[0].screenX;
+      handleSwipe();
+    }, { passive: true });
+
+    function handleSwipe() {
+      const minSwipeDistance = 50;
+      const swipeDistance = touchEndX - touchStartX;
+
+      if (Math.abs(swipeDistance) < minSwipeDistance) return;
+
+      // Encontra a seção atual baseado no scroll
+      const sections = document.querySelectorAll('.menu-section');
+      let currentSection = null;
+
+      sections.forEach(section => {
+        const rect = section.getBoundingClientRect();
+        if (rect.top <= window.innerHeight/2 && rect.bottom >= window.innerHeight/2) {
+          currentSection = section;
+        }
+      });
+
+      if (currentSection) {
+        const sectionId = currentSection.id;
+        if (swipeDistance > 0) {
+          slideSection(sectionId, 'prev');
+        } else {
+          slideSection(sectionId, 'next');
+        }
+      }
+    }
+  }
+
+  /* Responsive Adjustments */
+  function handleResize() {
+    // Reinitialize sliders on resize
+    initializeAllSliders();
+  }
+
+  // Debounce resize events
+  let resizeTimeout;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimeout);
+    resizeTimeout = setTimeout(handleResize, 200);
+  });
+</script>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<!-- Adicionando a biblioteca animate.css para animações suaves -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+{% endblock %}
